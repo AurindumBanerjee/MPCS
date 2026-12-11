@@ -6,7 +6,7 @@
 ---
 
 ## Title
-**When to React, Deliberate, or Stay Quiet: A Memory-Grounded Cognitive Model of Affect-Adaptive Assistance**
+**Supporting the Supporter: A Memory-Grounded Cognitive Support Tool for Affect-Adaptive Assistance**
 
 ## Authors
 *Author 1 (Affiliation)* · *Author 2 (Affiliation)* · *Corresponding Email*
@@ -15,20 +15,21 @@
 
 ## Abstract (~150 words)
 
-Assistants used over long periods must decide when to react, when to deliberate over past episodes, and when to hold back. We test the **Malleable Perceptual-Cognitive System (MPCS)**, a dual-process architecture with partial-modality percepts, reflex rules, episodic retrieval and an outcome-driven action threshold, on emotional-support dialogues (ESConv), returning-user chat logs (WildChat-1M) and human choice data (Psych-101). Replaying 703 assistance streams, the adaptive threshold rose in 626 and fell in 0; on WildChat it raised hesitation from 0.0% to 7.3% of turns. The predicted downward drift under positive feedback did not occur, and could not with these data. In next-choice prediction for 99 participants, MPCS's memory-based values lost to win-stay-lose-shift (held-out NLL 0.915 vs. 0.759) and were not reliably better than chance. We trace both results to specific design choices.
+People who give emotional support must recall comparable past moments, judge which responses helped, and notice when to hold back. We study the **Malleable Perceptual-Cognitive System (MPCS)** as a support tool for them: it retrieves similar episodes, offers evidence-backed response stances, flags warning signs and withholds suggestions below an adaptive threshold, while the person decides. We examine its behaviour on emotional-support dialogues (ESConv), returning-user chat logs (WildChat-1M) and human choices (Psych-101). Over 703 histories, the adaptive threshold rose in 626 and fell in 0; on WildChat, withheld suggestions went from 0.0% to 7.3% of turns. The feared drift toward over-suggesting did not occur, and could not with these data. For 99 participants, its memory predicted next choices worse than win-stay-lose-shift (held-out NLL 0.915 vs. 0.759). Helpfulness to supporters remains untested.
 
-**Keywords**: cognitive modeling; dual-process theory; episodic memory; human–AI interaction; affective computing
+**Keywords**: decision support; cognitive modeling; dual-process theory; episodic memory; human–AI interaction; affective computing
 
 ---
 
 ## 1. Introduction (approx. 0.75–1 page)
 
-- **Motivation**: Human–AI assistance increasingly spans longitudinal, emotionally charged contexts. Static policies fail to balance immediate safety against context-sensitive restraint.
-- **Cognitive Framing**: Connect to dual-process cognition (fast reflex vs. slow memory-grounded deliberation), Russell's affective circumplex (valence–arousal–dominance), and complementary learning / offline consolidation.
+- **Motivation**: Emotional support and care unfold over repeated interactions. Much AI work builds agents that respond on their own; here the human keeps the decision.
+- **Problem statement**: Given a new moment in an ongoing support relationship, help the supporter (peer supporter, counsellor, carer) by (a) retrieving comparable past episodes and how they turned out, (b) offering candidate response stances with the evidence behind each, (c) flagging warning signs, and (d) saying nothing definite when the evidence is weak. The tool does not act on the person being supported.
+- **Cognitive Framing**: An external episodic memory modelled on dual-process cognition (fast flag vs. slow memory-grounded comparison) and the affective circumplex (valence–arousal–dominance).
 - **Contributions**:
-  1. Formulate affect-adaptive assistance as a threshold-regulated dual-process loop in MPCS with malleable (partial-modality) Z-number percepts.
-  2. Integrate **ESConv**, **WildChat-1M**, and **Psych-101** into a unified event-stream benchmark whose model inputs contain only information available at the time of each turn.
-  3. Report where the model fails: the direction of its threshold update, its reflex gate on real text, and its fit to human choices.
+  1. Formulate affect-adaptive assistance as decision support: inspectable precedents, evidence-backed suggestions and explicit withholding, built on MPCS with partial-modality Z-number percepts.
+  2. Assemble **ESConv**, **WildChat-1M** and **Psych-101** into an event-stream evidence base whose inputs contain only information available at the time of each turn.
+  3. Report where the tool falls short: the direction of its threshold update, its safety rules on real text, and how well its memory anticipates a person's choices.
 
 ---
 
@@ -47,8 +48,8 @@ Assistants used over long periods must decide when to react, when to deliberate 
 - Partial-modality matching via `normalized_similarity_z` when channels are missing.
 
 ### 3.2 Dual-Process Routing: Reflex vs. Deliberation
-- **Fast Path (`reflexive_decision`)**: Rule-based safety gates (e.g., low-valence, high-arousal text) driving `alert` or `withdraw`.
-- **Slow Path (`deliberate`)**: Top-$K$ similarity-weighted retrieval with exponential `time_decay`, candidate action scoring (`ignore`, `observe`, `approach`, `alert`, `withdraw`), and hesitation when the best score falls below `action_threshold`.
+- **Fast Path (`reflexive_decision`)**: Rule-based safety gates (e.g., low-valence, high-arousal text) raising an `alert` or `withdraw` flag for the supporter.
+- **Slow Path (`deliberate`)**: Top-$K$ similarity-weighted retrieval with exponential `time_decay`, candidate action scoring (`ignore`, `observe`, `approach`, `alert`, `withdraw`), and hesitation (suggest only `observe`, i.e. listen) when the best score falls below `action_threshold`. Each score comes with the past episodes that produced it. The five action labels are suggested response stances; the supporter chooses.
 
 ### 3.3 Outcome-Driven Threshold Adaptation
 - `update_state`: Novelty-modulated threshold update $\Delta\theta = \eta \cdot (0.5 + \text{novelty}) \cdot (r - 0.5)$.
@@ -62,6 +63,8 @@ Assistants used over long periods must decide when to react, when to deliberate 
 ---
 
 ## 4. Datasets & Experimental Setup (approx. 1 page)
+
+The corpora form the tool's evidence base and its test bed. ESConv gives supported conversations with the seeker's own ratings, WildChat-1M gives returning-person histories, and Psych-101 tests whether memory of a person's past anticipates their next choice. The experiments measure the engine's behaviour; no supporter used the tool.
 
 | Corpus | Contents used | Events | Reward |
 | :--- | :--- | ---: | :--- |
@@ -78,9 +81,9 @@ Assistants used over long periods must decide when to react, when to deliberate 
 
 ## 5. Results (approx. 1.25 pages)
 
-### Experiment 1: static vs. adaptive threshold
+### Experiment 1: how adaptation changes what the tool suggests
 
-**Table 1.** Hesitation (share of turns on which the engine fell back to `observe`), 95% intervals in brackets. *d_z* compares adaptive with static, paired by stream.
+**Table 1.** Hesitation (share of turns on which the tool withheld a confident suggestion and fell back to `observe`), 95% intervals in brackets. *d_z* compares adaptive with static, paired by stream.
 
 | Corpus | Streams | Turns | Hesitation, static (%) | Hesitation, adaptive (%) | Adaptive, no gate (%) | Paired *d_z* | Final threshold | Up / down |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -106,7 +109,7 @@ Further figures: [hesitation by condition](figures/exp1_hesitation.png), [drift 
 | WildChat-1M | 21.9 / 22.6 / 22.7 | 0.623 / 0.630 / 0.629 | 0.623 |
 | Psych-101 | 33.5 / 27.0 / 27.0 | 0.410 / 0.427 / 0.427 | 0.507 |
 
-### Experiment 2: human choices on Psych-101
+### Experiment 2: does the memory anticipate a person's choices?
 
 **Table 3.** Next-choice prediction, 99 participants. Lower NLL, AIC and BIC are better.
 
@@ -130,7 +133,8 @@ Further figures: [hesitation by condition](figures/exp1_hesitation.png), [drift 
 
 ## 6. Discussion & Conclusion (approx. 0.75 page)
 
-- **Direction of adaptation.** Rewarding feedback makes this architecture more hesitant, not more eager. Whether that protects a user depends on what counts as feedback; engagement logs carry no signal that the assistant intervened too much.
+- **Not evaluated.** Whether retrieved precedents and suggestions help a supporter decide, and how much they come to rely on them, needs a user study.
+- **Direction of adaptation.** Rewarding feedback makes the tool withhold more, not suggest more. Whether that protects a user depends on what counts as feedback; engagement logs carry no signal that the assistant intervened too much.
 - **Human fit.** Win-stay-lose-shift's lead suggests choice repetition, which the value models lack, is a large part of behaviour here. A perseveration term is the obvious next test.
 - **Limitations**:
   - Replay credits the logged reward to whatever action MPCS picked, so action values do not measure the effect of those actions.

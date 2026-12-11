@@ -1,11 +1,26 @@
 # MPCS Cognitive Modelling & Human-AI Assistance Datasets
 
-## 1. Domain Overview & Venue Alignment
+## 1. Problem Statement & Role of the Data
 
-This `datasets/` directory hosts the **Affect-Adaptive Assistance in Sustained Human-AI Relationships** benchmark for MPCS. Rather than relying on synthetic data alone, it combines real human-AI interaction corpora and human behavioral experiments into a single unified event-stream format compatible with both:
+**MPCS is a support tool, not a decision-maker.** Its user is a person giving emotional support (a peer supporter, counsellor or carer). Faced with a new moment in an ongoing relationship, the tool should:
 
-- **CogSci 2027** (*"Human Cognition in the Age of AI"*): Frames MPCS as a cognitive model of **when an assistant should act reflexively, deliberate using episodic memory, or stay quiet**, and validates its reward-driven threshold adaptation and forgetting curves against real human choice data.
-- **Oxford Intersections: AI in Society — AI & Relationships**: Provides empirical grounding for sustained human-AI interactions, emotional support, user wellbeing, and longitudinal returning-user dynamics (allowing study of whether adaptive thresholds produce healthy calibration or over-reliance).
+1. retrieve comparable past episodes and how they turned out;
+2. offer candidate response stances, each with the evidence behind it;
+3. flag warning signs;
+4. say nothing definite when the evidence is weak.
+
+The person decides. This directory holds the **evidence base and test bed** for that tool, built from real corpora:
+
+| Dataset | Role in the support tool |
+| :--- | :--- |
+| ESConv | **Precedent bank**: situations, how a supporter responded, and how the seeker rated the conversation. |
+| WildChat-1M | **Returning-person histories**: how memory and caution behave over many visits. |
+| Psych-101 | **Memory check**: does a person's own history anticipate their next choice? |
+| NRC VAD | **Affect cues** for retrieval and safety flags. |
+
+The `action` field records what happened in the source data, as a response stance category. It is not an instruction for the tool to carry out. Nothing here shows that the tool helps its user; that needs a study with supporters.
+
+Target venues: **CogSci 2027** and **Oxford Intersections: AI in Society (AI & Relationships)**.
 
 ---
 
