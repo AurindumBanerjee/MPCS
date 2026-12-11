@@ -9,22 +9,28 @@ perception -> reflex or deliberation -> action -> reward -> memory -> state upda
 ```
 Model/
   reference/     Frozen baselines: mpcs.py, BloomMPCS.py, their preset launchers, MPCS_Test.py
-  experimental/  Active trunk — MPCS v2, one folder per implementation:
-      core/                  the engine (four modalities, memory-derived reward)
-      dashboards/
+  experimental/  Active trunk, one folder per implementation:
+      01_baseline_z/     MPCS_Z.py, the previous two-modality version
+      02_core/           the engine (four modalities, memory-derived reward)
+      03_dashboards/
         dashboard_web/         local web dashboard, no dependencies
         dashboard_tk/          Tkinter desktop dashboard, no dependencies
         dashboard_streamlit/   Streamlit dashboard
         dashboard_plotly/      Dash / Plotly dashboard
-      baseline_z/            MPCS_Z.py, the previous two-modality version
+      04_hyst/ 05_hmgi/ 06_shmf/ 07_kerl/ 08_tide/   memory-layer generations
+      09_localrag_bridge/    bridge between MPCS and the LocalKG graph
+      comparison/            cross-generation benchmark
   data/          PresetMemory.txt, PresetMemory_v2.txt and other data artifacts
-docs/            MPCS_Report.html, CurrentStatus.md, Checklist.md
-Reading/         Background PDFs
+CogSci_Assistance/  affect-adaptive assistance runner, experiments and paper drafts
+datasets/           real-data benchmark (see datasets/README.md)
+LocalKG/            clinical knowledge graph
+supporting_codes/   dataset, figure and slide build scripts
+docs/               MPCS_Report.html, CurrentStatus.md, Checklist.md
+Reading/            Background PDFs
 ```
 
-Each `Model/` subfolder has a README; every `experimental/` implementation
-folder also carries an `instructions.txt` with setup, run commands, a
-walkthrough and troubleshooting.
+Each `Model/` subfolder has a README or `instructions.txt` where one exists, with
+setup, run commands, a walkthrough and troubleshooting.
 
 ## Run
 
@@ -67,8 +73,8 @@ In the UI, use `Run Step` to execute an action, then enter a reward and click `A
 
 ## Current Architecture
 
-MPCS v2 (`Model/experimental/`) separates cognition from presentation: one
-engine, three interchangeable dashboards.
+MPCS v2 (`Model/experimental/02_core` and `03_dashboards`) separates cognition from presentation: one
+engine, four interchangeable dashboards.
 
 - Multimodal afferent binding across **vision, audio, touch and smell**, with
   any channel omissible at run time
