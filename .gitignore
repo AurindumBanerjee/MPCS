@@ -220,3 +220,8 @@ __marimo__/
 # Staged deprecated files
 to_delete/
 
+
+# Dataset downloads (NRC VAD may not be redistributed) and full event files
+datasets/raw/
+datasets/processed/mpcs_cogsci_sample.jsonl
+datasets/processed/mpcs_cogsci_sample.csv

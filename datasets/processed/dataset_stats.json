@@ -1,0 +1,166 @@
+{
+  "total_events": 28851,
+  "unique_users": 810,
+  "unique_sessions": 5846,
+  "vad_source": "NRC-VAD-Lexicon-v2.txt",
+  "by_source": {
+    "ESConv": 7793,
+    "WildChat-1M": 13499,
+    "Psych-101": 7559
+  },
+  "by_action": {
+    "observe": 11230,
+    "approach": 6319,
+    "alert": 11302
+  },
+  "by_mode": {
+    "DELIBERATIVE": 28827,
+    "REFLEXIVE": 24
+  },
+  "by_modality_count": {
+    "2": 12786,
+    "3": 16065
+  },
+  "mean_valence": 0.5329,
+  "mean_arousal": 0.4643,
+  "mean_reward": 0.6319,
+  "reward_std_by_source": {
+    "ESConv": 0.1399,
+    "WildChat-1M": 0.0974,
+    "Psych-101": 0.2549
+  },
+  "reward_min_by_source": {
+    "ESConv": 0.5,
+    "WildChat-1M": 0.5,
+    "Psych-101": 0.05
+  },
+  "wildchat_moderation_in_source": {
+    "conversations": 6264,
+    "turn_records": 33124,
+    "flagged": 0,
+    "toxic_conversations": 0
+  },
+  "psych101_experiments": {
+    "badham2017deficits/exp1.csv": 1,
+    "bahrami2020four/exp.csv": 4,
+    "collsi\u00f6\u00f62023MCPL/exp1.csv": 1,
+    "flesch2018comparing/exp1.csv": 2,
+    "frey2017risk/exp1.csv": 7,
+    "garcia2023experiential/exp1.csv": 1,
+    "garcia2023experiential/exp4.csv": 1,
+    "gershman2020reward/exp1.csv": 1,
+    "krueger2022identifying/exp1.csv": 9,
+    "levering2020revisiting/exp1.csv": 1,
+    "ludwig2023human/exp1.csv": 1,
+    "peterson2021using/exp1.csv": 65,
+    "plonsky2018when/exp1.csv": 1,
+    "schulz2020finding/exp1.csv": 1,
+    "schulz2020finding/exp3.csv": 1,
+    "schulz2020finding/exp5.csv": 1,
+    "steingroever2015data/exp1.csv": 2,
+    "steingroever2015data/exp3.csv": 1,
+    "tomov2021multitask/exp1.csv": 1,
+    "tomov2021multitask/exp3.csv": 1,
+    "wilson2014humans/exp4.csv": 1,
+    "wu2018generalisation/exp1.csv": 1,
+    "wu2023chunking/exp2.csv": 1,
+    "xiong2023neural/exp1.csv": 1
+  },
+  "wildchat_sessions_per_user": {
+    "29": 2,
+    "8": 5,
+    "26": 1,
+    "6": 11,
+    "5": 16,
+    "194": 3,
+    "38": 1,
+    "31": 3,
+    "56": 1,
+    "197": 1,
+    "4": 20,
+    "13": 3,
+    "3": 34,
+    "10": 7,
+    "7": 9,
+    "43": 2,
+    "28": 2,
+    "22": 2,
+    "1": 7,
+    "172": 1,
+    "37": 3,
+    "14": 4,
+    "69": 1,
+    "79": 1,
+    "23": 2,
+    "9": 5,
+    "55": 1,
+    "16": 2,
+    "190": 1,
+    "75": 1,
+    "72": 1,
+    "11": 1,
+    "15": 3,
+    "33": 1,
+    "25": 2,
+    "34": 1,
+    "200": 1,
+    "17": 2,
+    "18": 2,
+    "19": 3,
+    "171": 1,
+    "91": 1,
+    "99": 1,
+    "110": 1,
+    "21": 1,
+    "86": 2,
+    "108": 1,
+    "24": 1,
+    "57": 1,
+    "12": 4,
+    "30": 2,
+    "40": 1,
+    "82": 1,
+    "77": 1,
+    "189": 1,
+    "132": 1,
+    "20": 1,
+    "2": 6,
+    "169": 1,
+    "42": 1,
+    "47": 1,
+    "54": 1,
+    "46": 1,
+    "71": 1
+  },
+  "valence_arousal_std_by_source": {
+    "ESConv": {
+      "valence": 0.0692,
+      "arousal": 0.0968
+    },
+    "WildChat-1M": {
+      "valence": 0.0632,
+      "arousal": 0.0548
+    },
+    "Psych-101": {
+      "valence": 0.1274,
+      "arousal": 0.0968
+    }
+  },
+  "psych101_participants": 107,
+  "psych101_reward_early_vs_late_third": {
+    "all": {
+      "participants": 107,
+      "early": 0.5004,
+      "late": 0.5004
+    },
+    "right_wrong_feedback": {
+      "participants": 4,
+      "early": 0.5273,
+      "late": 0.8818
+    }
+  },
+  "wildchat_users": 203,
+  "wildchat_users_3plus_sessions": 190,
+  "reflex_target_positive": 0,
+  "reflex_target_labelled": 13499
+}
