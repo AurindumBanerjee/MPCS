@@ -119,11 +119,12 @@ def main() -> None:
     c5.metric("Final Threshold", f"{summary['final_threshold']:.3f}")
     c6.metric("Mean Novelty", f"{summary['mean_novelty']:.3f}")
 
-    tab_stream, tab_step, tab_mst, tab_data = st.tabs([
+    tab_stream, tab_step, tab_mst, tab_data, tab_esconv = st.tabs([
         "📈 Cognitive Trajectory",
         "🔍 Step Inspector & Memory",
         "🕸️ Affective Circumplex & MST",
         "📊 Dataset Overview",
+        "🤝 ESConv Support Assistant",
     ])
 
     # ------------------------------------------------------------------
@@ -316,6 +317,10 @@ def main() -> None:
             st.plotly_chart(fig_mod, use_container_width=True)
 
         st.dataframe(df_all.head(200), use_container_width=True, height=300)
+
+    with tab_esconv:
+        from esconv_bench import ui_tab  # noqa: E402
+        ui_tab.render()
 
 
 if __name__ == "__main__":

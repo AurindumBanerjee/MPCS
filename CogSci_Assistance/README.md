@@ -41,3 +41,25 @@ This subfolder houses the **cognitive-modelling & affect-adaptive assistance** r
 python CogSci_Assistance/experiments/exp1_threshold.py --workers 4   # about 5 minutes
 python CogSci_Assistance/experiments/exp2_choice_fit.py              # under a minute
 ```
+
+## ESConv strategy support (RQ1)
+
+A support tool that suggests how a supporter might respond next, with the evidence shown. It is scored against the strategies skilled human supporters chose in ESConv; it is not shown to help people.
+
+| Script (`esconv_bench/`) | Does |
+|---|---|
+| `build_benchmark.py` | Original ESConv to `datasets/processed/esconv_strategy_bench.jsonl`, 70/15/15 split by conversation |
+| `build_support_kg.py` | Support KG from the train split, in LocalKG's graph JSON format, plus `docs/kg_support_showcase.html` |
+| `support_engine.py` | LocalKG persona engine on the Support KG, MPCS routing (reflex vs deliberative), episodic memory, provenance trace |
+| `evaluate.py` | Tunes on validation, scores test once: baselines, ablations, bootstrap CIs, learning curve, figures |
+| `ui_tab.py` | The "ESConv Support Assistant" tab in `app.py` (needs `streamlit` and `plotly`) |
+
+Rebuild and rerun, in order (about 10 minutes in total on one machine):
+
+```powershell
+python CogSci_Assistance/esconv_bench/build_benchmark.py
+python CogSci_Assistance/esconv_bench/build_support_kg.py
+python CogSci_Assistance/esconv_bench/evaluate.py
+```
+
+Needs `datasets/raw/ESConv.json` (CC BY-NC 4.0) and `datasets/raw/NRC-VAD-Lexicon-v2.txt` (non-commercial). Results: `reports/ESCONV_RESULTS.md`, `reports/esconv_results.json`, `reports/figures/esconv_*.png`.
