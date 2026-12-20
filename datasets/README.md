@@ -135,3 +135,13 @@ python supporting_codes/build_cogsci_dataset.py --esconv-n 500 --wildchat-n 3000
 - **Rewards are weak proxies.** ESConv has one outcome per conversation, repeated on every turn.
   WildChat's reward only says whether the user sent another turn.
 - **Filter index.** Because the `filter` index is partial, some users' histories may be incomplete.
+
+## 7. ESConv strategy benchmark (original release)
+
+The strategy benchmark uses the original ESConv release, not the Hugging Face copy used in sections 4-5, because only the original carries per-turn seeker feedback.
+
+- Source: `ESConv.json` from github.com/thu-coai/Emotional-Support-Conversation (1,300 conversations), saved to `datasets/raw/ESConv.json` (gitignored). **Licence: CC BY-NC 4.0, non-commercial use only.** NRC VAD v2.1 is also non-commercial and is not redistributed.
+- Schema as verified: supporter turns carry `annotation.strategy` (8 classes); seeker turns carry `annotation.feedback` (1-5, on 7,681 of 19,989 seeker turns); `survey_score.seeker` holds `initial_emotion_intensity` (1-5), `final_emotion_intensity` (1-4, missing for 150 conversations), `empathy` and `relevance`; speakers are `seeker` / `supporter`.
+- Build: `python CogSci_Assistance/esconv_bench/build_benchmark.py` writes `datasets/processed/esconv_strategy_bench.jsonl` (one example per supporter turn with a strategy and an earlier seeker turn; 17,645 examples, 42 MB, gitignored), `esconv_split.json` (conversation ids; 70/15/15 by conversation, seed 0) and `esconv_bench_stats.json` (class distributions per split).
+- Support KG (train split only): `python CogSci_Assistance/esconv_bench/build_support_kg.py` writes `LocalKG/data/support_kg/support_kg.graph.json` and `docs/kg_support_showcase.html`.
+- Evaluate: `python CogSci_Assistance/esconv_bench/evaluate.py` (test split, once) writes `CogSci_Assistance/reports/esconv_results.json` and `ESCONV_RESULTS.md`. `--split val` is the debug mode.

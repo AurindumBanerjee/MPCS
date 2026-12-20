@@ -1,0 +1,91 @@
+{
+ "seed": 0,
+ "vad_source": "NRC-VAD-Lexicon-v2.txt",
+ "conversations": 1300,
+ "examples": 17645,
+ "supporter_turns_skipped_no_seeker_before": 731,
+ "by_split": {
+  "train": {
+   "conversations": 909,
+   "examples": 12374,
+   "strategy": {
+    "Question": 2288,
+    "Restatement or Paraphrasing": 766,
+    "Reflection of feelings": 1006,
+    "Self-disclosure": 1215,
+    "Affirmation and Reassurance": 1970,
+    "Providing Suggestions": 2086,
+    "Information": 853,
+    "Others": 2190
+   },
+   "route_label": {
+    "reflect": 1772,
+    "deliberate": 3141,
+    "intervene": 5271,
+    "others": 2190
+   },
+   "phase": {
+    "early": 3760,
+    "mid": 4135,
+    "late": 4479
+   },
+   "with_delta_intensity": 11105,
+   "with_next_feedback": 5347
+  },
+  "val": {
+   "conversations": 196,
+   "examples": 2626,
+   "strategy": {
+    "Question": 513,
+    "Restatement or Paraphrasing": 162,
+    "Reflection of feelings": 209,
+    "Self-disclosure": 242,
+    "Affirmation and Reassurance": 419,
+    "Providing Suggestions": 442,
+    "Information": 177,
+    "Others": 462
+   },
+   "route_label": {
+    "reflect": 371,
+    "deliberate": 690,
+    "intervene": 1103,
+    "others": 462
+   },
+   "phase": {
+    "early": 789,
+    "mid": 886,
+    "late": 951
+   },
+   "with_delta_intensity": 2429,
+   "with_next_feedback": 1126
+  },
+  "test": {
+   "conversations": 195,
+   "examples": 2645,
+   "strategy": {
+    "Question": 506,
+    "Restatement or Paraphrasing": 155,
+    "Reflection of feelings": 218,
+    "Self-disclosure": 254,
+    "Affirmation and Reassurance": 427,
+    "Providing Suggestions": 420,
+    "Information": 183,
+    "Others": 482
+   },
+   "route_label": {
+    "reflect": 373,
+    "deliberate": 689,
+    "intervene": 1101,
+    "others": 482
+   },
+   "phase": {
+    "early": 813,
+    "mid": 892,
+    "late": 940
+   },
+   "with_delta_intensity": 2384,
+   "with_next_feedback": 1132
+  }
+ },
+ "vad_no_word_matched_share": 0.0036
+}
