@@ -2,3 +2,6 @@
 datasets/*/raw/
 datasets/*/processed/*.jsonl
 __pycache__/
+
+*.npy
+*.npz
