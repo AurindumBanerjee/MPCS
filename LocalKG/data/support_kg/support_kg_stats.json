@@ -342,10 +342,10 @@
    "Affirmation and Reassurance w=0.752 n=385 p=0.15 gain=+0.082"
   ],
   "phase:early": [
-   "Question w=0.828 n=1338 p=0.36 gain=+0.014",
-   "Affirmation and Reassurance w=0.459 n=550 p=0.15 gain=+0.037",
-   "Restatement or Paraphrasing w=0.443 n=493 p=0.13 gain=+0.018",
-   "Reflection of feelings w=0.373 n=327 p=0.09 gain=+0.021"
+   "Question w=0.824 n=1335 p=0.34 gain=+0.008",
+   "Affirmation and Reassurance w=0.475 n=569 p=0.15 gain=+0.059",
+   "Restatement or Paraphrasing w=0.431 n=489 p=0.13 gain=+0.007",
+   "Reflection of feelings w=0.410 n=369 p=0.09 gain=+0.038"
   ],
   "concept:work": [
    "Affirmation and Reassurance w=0.877 n=260 p=0.18 gain=+0.112",

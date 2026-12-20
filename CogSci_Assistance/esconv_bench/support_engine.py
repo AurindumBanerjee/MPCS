@@ -75,6 +75,7 @@ class Params:
     use_kg: bool = True
     use_memory: bool = True
     use_vad: bool = True
+    prior_power: float = 0.0        # divide final scores by train strategy prior ** this (0 = off)
 
 
 class SeededPersonaEngine(PersonaQueryEngine):
@@ -250,6 +251,9 @@ class SupportEngine:
             mb = p.mem_blend if p.use_memory else 0.0
             score = (1 - mb) * comp["kg_expl"] + mb * comp.get("mem", comp["kg_expl"])  # predict() re-decides once memory is read
         score = score / score.sum()
+        if p.prior_power:
+            score = score / self.prior ** p.prior_power
+            score = score / score.sum()
         route_scores = {r: float(sum(score[i] for i, s in enumerate(C.STRATEGIES) if C.ROUTE_OF[s] == r)) for r in C.ROUTES}
         return {"path": path, "score": score, "margin": margin, "eff_margin_thr": eff_margin_thr,
                 "hesitate": bool(hesitate), "novel": bool(novel), "route_scores": route_scores,

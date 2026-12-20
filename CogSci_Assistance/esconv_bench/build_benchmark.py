@@ -60,6 +60,11 @@ def phase_of(position: float) -> str:
     return "early" if position < 1 / 3 else ("mid" if position < 2 / 3 else "late")
 
 
+def phase_by_turn(turn_index: int, cuts: tuple[int, int]) -> str:
+    """Phase from the absolute turn number, which a live tool knows (unlike conversation length)."""
+    return "early" if turn_index < cuts[0] else ("mid" if turn_index < cuts[1] else "late")
+
+
 def build_examples(convs, lexicon):
     examples = []
     skipped_no_seeker = 0
@@ -103,7 +108,8 @@ def build_examples(convs, lexicon):
                 "conv_id": conv_id,
                 "turn_index": i,
                 "position": round(position, 4),
-                "phase": phase_of(position),
+                "phase": None,                      # filled in main(): turn-index based
+                "phase_by_length": phase_of(position),  # uses total length; NOT available live
                 "history": history,
                 "last_seeker_text": last_text,
                 "supporter_turns_since_seeker": since,
@@ -149,6 +155,11 @@ def main() -> None:
     where = {c: s for s, ids in split.items() for c in ids}
     for ex in examples:
         ex["split"] = where[ex["conv_id"]]
+    # Phase cut points: terciles of the turn index over TRAIN examples only.
+    tr_idx = sorted(ex["turn_index"] for ex in examples if ex["split"] == "train")
+    cuts = (tr_idx[len(tr_idx) // 3], tr_idx[2 * len(tr_idx) // 3])
+    for ex in examples:
+        ex["phase"] = phase_by_turn(ex["turn_index"], cuts)
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     with (OUT_DIR / "esconv_strategy_bench.jsonl").open("w", encoding="utf-8") as fh:
@@ -159,7 +170,8 @@ def main() -> None:
 
     stats = {
         "seed": args.seed, "vad_source": source, "conversations": len(convs),
-        "examples": len(examples), "supporter_turns_skipped_no_seeker_before": skipped,
+        "examples": len(examples), "phase_turn_index_cuts_early_mid_late": list(cuts),
+        "supporter_turns_skipped_no_seeker_before": skipped,
         "by_split": {},
     }
     for s in ("train", "val", "test"):

@@ -165,8 +165,8 @@ def paired(Ma: np.ndarray, Mb: np.ndarray, key: str = "top1", reps: int = 2000, 
 
 
 # ----------------------------------------------------------------------------- MPCS (vectorised decide)
-def arrays_from(comps: list[dict]) -> dict:
-    return {"conf": np.stack([c["kg_conf"] for c in comps]), "expl": np.stack([c["kg_expl"] for c in comps]),
+def arrays_from(comps: list[dict], prior: np.ndarray | None = None) -> dict:
+    return {"prior": prior if prior is not None else np.full(NS, 1 / NS),"conf": np.stack([c["kg_conf"] for c in comps]), "expl": np.stack([c["kg_expl"] for c in comps]),
             "mem": np.stack([c["mem"] for c in comps]), "sal": np.array([c["salience"] for c in comps]),
             "nov": np.array([c["novelty"] for c in comps])}
 
@@ -185,6 +185,9 @@ def decide_all(A: dict, p: S.Params) -> tuple[np.ndarray, np.ndarray]:
     mb = p.mem_blend if p.use_memory else 0.0
     score = np.where(delib[:, None], (1 - mb) * A["expl"] + mb * A["mem"], conf)
     score = score / score.sum(1, keepdims=True)
+    if p.prior_power:
+        score = score / A["prior"] ** p.prior_power
+        score = score / score.sum(1, keepdims=True)
     return score, delib.astype(int)       # path: 0 reflex, 1 deliberative
 
 
@@ -269,7 +272,7 @@ class TfidfLR:
                 if e["problem"] in self.probs: X[r, off + self.probs.index(e["problem"])] = 1
                 off += len(self.probs)
                 X[r, off + ["early", "mid", "late"].index(e["phase"])] = 1; off += 3
-                X[r, off] = e["position"]; X[r, off + 1] = ((e["initial_intensity"] or 3) - 1) / 4
+                X[r, off] = min(e["turn_index"], 60) / 60; X[r, off + 1] = ((e["initial_intensity"] or 3) - 1) / 4
         return X
 
     def fit(self, X: np.ndarray, y: np.ndarray, l2: float, epochs: int = 150, lr: float = 0.05) -> None:
@@ -309,6 +312,77 @@ def fit_lr(train: list[dict], val: list[dict], with_context: bool, log: list | N
     return m, best[1]
 
 
+
+# ----------------------------------------------------------------------------- abstention and calibration
+COVERAGES = (0.10, 0.14, 0.25, 0.50, 0.75, 1.00)
+
+
+def selective(conf: np.ndarray, correct: np.ndarray) -> dict:
+    """Risk-coverage: accuracy among the most confident share c of cases; AURC = mean selective risk."""
+    order = np.argsort(-conf, kind="stable")
+    cum = np.cumsum(correct[order]) / np.arange(1, len(conf) + 1)
+    out = {"aurc": float((1 - cum).mean())}
+    for c in COVERAGES:
+        out[f"acc@{int(round(100 * c))}"] = float(cum[max(0, int(math.ceil(c * len(conf))) - 1)])
+    return out
+
+
+def selective_boot(conf, correct, conv_ix, n_conv, reps=1000, seed=SEED, cov_extra: float | None = None) -> dict:
+    rng = np.random.default_rng(seed)
+    members = [np.where(conv_ix == c)[0] for c in range(n_conv)]
+    pt = selective(conf, correct)
+    draws = []
+    for _ in range(reps):
+        ix = np.concatenate([members[c] for c in rng.integers(0, n_conv, n_conv)])
+        draws.append(selective(conf[ix], correct[ix]))
+    return {k: {"value": v, "ci": [float(np.percentile([d[k] for d in draws], 2.5)), float(np.percentile([d[k] for d in draws], 97.5))]}
+            for k, v in pt.items()}
+
+
+def selective_paired(conf_a, conf_b, correct_a, correct_b, conv_ix, n_conv, cov: float, reps=1000, seed=SEED) -> dict:
+    """Accuracy of A minus B among each system's own top-`cov` most confident cases."""
+    rng = np.random.default_rng(seed)
+    members = [np.where(conv_ix == c)[0] for c in range(n_conv)]
+    def acc_at(conf, correct):
+        k = max(1, int(math.ceil(cov * len(conf))))
+        return float(correct[np.argsort(-conf, kind="stable")[:k]].mean())
+    d0 = acc_at(conf_a, correct_a) - acc_at(conf_b, correct_b)
+    ds = []
+    for _ in range(reps):
+        ix = np.concatenate([members[c] for c in rng.integers(0, n_conv, n_conv)])
+        ds.append(acc_at(conf_a[ix], correct_a[ix]) - acc_at(conf_b[ix], correct_b[ix]))
+    ds = np.array(ds)
+    return {"coverage": cov, "diff": float(d0), "ci": [float(np.percentile(ds, 2.5)), float(np.percentile(ds, 97.5))],
+            "p_two_sided": float(min(1.0, max(2 * min((ds <= 0).mean(), (ds >= 0).mean()), 1 / reps)))}
+
+
+def ece(prob: np.ndarray, y: np.ndarray, bins: int = 10) -> float:
+    conf = prob.max(1); corr = (prob.argmax(1) == y).astype(float)
+    edges = np.linspace(0, 1, bins + 1)
+    tot = 0.0
+    for lo, hi in zip(edges[:-1], edges[1:]):
+        m = (conf > lo) & (conf <= hi)
+        if m.any():
+            tot += m.mean() * abs(corr[m].mean() - conf[m].mean())
+    return float(tot)
+
+
+def nll(prob: np.ndarray, y: np.ndarray) -> float:
+    return float(-np.log(np.maximum(prob[np.arange(len(y)), y], 1e-12)).mean())
+
+
+def temper(prob: np.ndarray, T: float) -> np.ndarray:
+    z = np.log(np.maximum(prob, 1e-12)) / T
+    z -= z.max(1, keepdims=True)
+    e = np.exp(z)
+    return e / e.sum(1, keepdims=True)
+
+
+def fit_temperature(prob_val: np.ndarray, y_val: np.ndarray) -> float:
+    grid = np.exp(np.linspace(np.log(0.1), np.log(10), 80))
+    return float(grid[int(np.argmin([nll(temper(prob_val, t), y_val) for t in grid]))])
+
+
 # ----------------------------------------------------------------------------- tuning (validation only)
 def tune(train, val, log: list) -> tuple[S.Params, float]:
     base = S.Params()
@@ -322,7 +396,7 @@ def tune(train, val, log: list) -> tuple[S.Params, float]:
     for k, vw in itertools.product((10, 25, 50, 100), (0.0, 0.2, 0.4)):
         eng.p = replace(base, mem_k=k, mem_vad_weight=vw)
         refresh_memory(eng, comps, val)
-        A = arrays_from(comps)
+        A = arrays_from(comps, eng.prior)
         for mb in (0.0, 0.25, 0.5, 0.75, 1.0):
             p = replace(eng.p, mem_blend=mb, routing="always_deliberate")
             a = acc(decide_all(A, p)[0])
@@ -336,23 +410,39 @@ def tune(train, val, log: list) -> tuple[S.Params, float]:
     for ob in (0.0, 0.15, 0.3, 0.5):
         e2 = S.load_engine(replace(cur, routing="always_deliberate"), outcome_blend=ob)
         c2 = comps_for(e2, val)
-        a = acc(decide_all(arrays_from(c2), e2.p)[0])
+        a = acc(decide_all(arrays_from(c2, e2.prior), e2.p)[0])
         log.append({"stage": "outcome_blend", "outcome_blend": ob, "val_top1": a})
         if a > bo[0]:
             bo = (a, ob)
     ob = bo[1]
     eng = S.load_engine(cur, outcome_blend=ob)
     comps = comps_for(eng, val)
-    A = arrays_from(comps)
+    A = arrays_from(comps, eng.prior)
     # Stage 3: routing thresholds.
+    # Prior power first (always-deliberate), objective = mean of top-1 and macro-F1 so that the
+    # tool is not rewarded for suggesting only the three most common strategies.
+    def objective(score):
+        pred = score.argmax(1)
+        cm = np.zeros((NS, NS))
+        np.add.at(cm, (truth_y, pred), 1)
+        return 0.5 * (float((pred == truth_y).mean()) + macro_f1(cm)), float((pred == truth_y).mean())
+    bg = (-1, None)
+    for g in (0.0, 0.25, 0.5, 0.75, 1.0):
+        p = replace(cur, prior_power=g, routing="always_deliberate")
+        o, a = objective(decide_all(A, p)[0])
+        log.append({"stage": "prior_power", "prior_power": g, "val_objective": o, "val_top1": a})
+        if o > bg[0]:
+            bg = (o, g)
+    cur = replace(cur, prior_power=bg[1])
     br = (-1, None)
     for mt, nt, ka in itertools.product((0.0, 0.02, 0.05, 0.1, 0.15, 0.25, 0.4, 1e9), (0.3, 0.5, 0.7, 1.01), (0.0, 0.5, 1.0)):
         p = replace(cur, margin_thr=mt, novelty_thr=nt, kappa=ka)
-        a = acc(decide_all(A, p)[0])
+        sc, pa = decide_all(A, p)
+        o, a = objective(sc)
         log.append({"stage": "routing", "margin_thr": mt, "novelty_thr": nt, "kappa": ka,
-                    "val_top1": a, "reflex_share": float(1 - decide_all(A, p)[1].mean())})
-        if a > br[0]:
-            br = (a, (mt, nt, ka))
+                    "val_objective": o, "val_top1": a, "reflex_share": float(1 - pa.mean())})
+        if o > br[0]:
+            br = (o, (mt, nt, ka))
     mt, nt, ka = br[1]
     final = replace(cur, margin_thr=mt, novelty_thr=nt, kappa=ka)
     return final, ob
@@ -365,7 +455,7 @@ def make_system(train, graph_outcome_blend, params):
 
 def run_mpcs(engine, truth, ex, params, comps=None, gsets=None):
     comps = comps or comps_for(engine, ex)
-    A = arrays_from(comps)
+    A = arrays_from(comps, engine.prior)
     score, path = decide_all(A, params)
     return score, path, per_conv_stats(truth, score, path, gsets)
 
@@ -387,7 +477,7 @@ def main() -> None:
     # ---- tune on validation ----
     params, ob = tune(train, val, tlog)
     results["tuned"] = {"params": asdict(params), "outcome_blend": ob,
-                        "val_top1_best": max(r["val_top1"] for r in tlog if r["stage"] == "routing")}
+                        "val_objective_best": max(r["val_objective"] for r in tlog if r["stage"] == "routing")}
     results["tuning_log"] = tlog
     engine = S.load_engine(params, outcome_blend=ob)
     gs = gain_sets(engine, ev)
@@ -408,10 +498,14 @@ def main() -> None:
 
     # ---- supervised text classifiers ----
     lr_log: list = []
+    val_scores: dict[str, np.ndarray] = {}
+    vcomps = comps_for(engine, val)
+    val_scores["mpcs"], _ = decide_all(arrays_from(vcomps, engine.prior), params)
     for name, ctx in (("tfidf_lr_text", False), ("tfidf_lr_text_context", True)):
         m, l2 = fit_lr(train, val, ctx, lr_log)
         sc = m.proba(m.featurize(ev))
         systems[name] = (per_conv_stats(truth, sc, None, gs), sc)
+        val_scores[name] = m.proba(m.featurize(val))
         results.setdefault("lr_l2", {})[name] = l2
     results["lr_tuning_log"] = lr_log
 
@@ -429,6 +523,7 @@ def main() -> None:
         ("no_outcome_gain_in_edges", params, 0.0),
         ("no_vad", replace(params, use_vad=False, mem_vad_weight=0.0), ob),
         ("no_phase", replace(params, w_phase=0.0), ob),
+        ("no_prior_correction", replace(params, prior_power=0.0), ob),
     ):
         e2 = S.load_engine(p2, outcome_blend=ob2)
         sc, pa, M = run_mpcs(e2, truth, ev, p2, None, gs)
@@ -454,6 +549,47 @@ def main() -> None:
         "mpcs_vs_exploratory_always": paired(M_mpcs, systems["fixed_exploratory_always"][0], "top1"),
         "mpcs_vs_best_baseline_acc_delta_weighted": paired(M_mpcs, systems[best_other][0], "acc_delta_weighted"),
     }
+
+
+    # ---- abstention and calibration: should the tool speak? ----
+    correct = {k: (v[1].argmax(1) == truth.y).astype(float) for k, v in systems.items() if k in ("mpcs", "tfidf_lr_text", "tfidf_lr_text_context")}
+    Ac = arrays_from(comps, engine.prior)
+    srt = np.sort(Ac["conf"], axis=1)
+    margin = np.where(srt[:, -1] > 0, (srt[:, -1] - srt[:, -2]) / np.maximum(srt[:, -1], 1e-12), 0.0)
+    conf_sets = {"mpcs_score": mpcs_score.max(1), "mpcs_kg_margin": margin,
+                 "tfidf_lr_text": systems["tfidf_lr_text"][1].max(1), "tfidf_lr_text_context": systems["tfidf_lr_text_context"][1].max(1)}
+    corr_of = {"mpcs_score": correct["mpcs"], "mpcs_kg_margin": correct["mpcs"], "tfidf_lr_text": correct["tfidf_lr_text"],
+               "tfidf_lr_text_context": correct["tfidf_lr_text_context"]}
+    rng_conf = np.random.default_rng(SEED).random(truth.n)
+    conf_sets["random_abstention"] = rng_conf; corr_of["random_abstention"] = correct["mpcs"]
+    results["abstention"] = {k: selective_boot(conf_sets[k], corr_of[k], truth.conv_ix, truth.n_conv, args.reps) for k in conf_sets}
+    cov = results["systems"]["mpcs"]["reflex_share"]["value"]
+    results["abstention_paired"] = {
+        "coverage_used": cov,
+        "mpcs_kg_margin_vs_lr_ctx": selective_paired(conf_sets["mpcs_kg_margin"], conf_sets["tfidf_lr_text_context"], corr_of["mpcs_kg_margin"],
+                                                     corr_of["tfidf_lr_text_context"], truth.conv_ix, truth.n_conv, cov, args.reps),
+        "mpcs_score_vs_lr_ctx": selective_paired(conf_sets["mpcs_score"], conf_sets["tfidf_lr_text_context"], corr_of["mpcs_score"],
+                                                 corr_of["tfidf_lr_text_context"], truth.conv_ix, truth.n_conv, 0.5, args.reps),
+        "lr_ctx_vs_random_at_25": selective_paired(conf_sets["tfidf_lr_text_context"], conf_sets["random_abstention"], corr_of["tfidf_lr_text_context"],
+                                                   corr_of["random_abstention"], truth.conv_ix, truth.n_conv, 0.25, args.reps),
+        "mpcs_score_vs_random_at_25": selective_paired(conf_sets["mpcs_score"], conf_sets["random_abstention"], corr_of["mpcs_score"],
+                                                       corr_of["random_abstention"], truth.conv_ix, truth.n_conv, 0.25, args.reps),
+    }
+    yval = np.array([SIX[e["strategy"]] for e in val])
+    calib = {}
+    for k, sc_test in (("mpcs", mpcs_score), ("tfidf_lr_text", systems["tfidf_lr_text"][1]), ("tfidf_lr_text_context", systems["tfidf_lr_text_context"][1])):
+        T = fit_temperature(val_scores[k], yval)
+        calib[k] = {"ece_raw": ece(sc_test, truth.y), "nll_raw": nll(sc_test, truth.y), "temperature_fit_on_val": T,
+                    "ece_temperature_scaled": ece(temper(sc_test, T), truth.y), "nll_temperature_scaled": nll(temper(sc_test, T), truth.y),
+                    "mean_confidence": float(sc_test.max(1).mean()), "accuracy": float((sc_test.argmax(1) == truth.y).mean())}
+    results["calibration"] = calib
+    results["_curves"] = {k: [float(selective(conf_sets[k], corr_of[k])[f"acc@{int(round(100 * c))}"]) for c in COVERAGES] for k in conf_sets}
+    # full curve for the figure
+    full = {}
+    for k in conf_sets:
+        order = np.argsort(-conf_sets[k], kind="stable")
+        full[k] = (np.cumsum(corr_of[k][order]) / np.arange(1, truth.n + 1)).tolist()
+    results["_risk_coverage_full"] = {k: v[::5] for k, v in full.items()}
 
     # ---- by phase, by path ----
     by_phase = {}

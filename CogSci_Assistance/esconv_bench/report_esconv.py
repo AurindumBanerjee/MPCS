@@ -27,7 +27,8 @@ NAMES = {
     "no_routing_always_deliberate": "MPCS without routing (always deliberate)",
     "no_outcome_gain_in_edges": "MPCS without outcome gain in edge weights",
     "no_vad": "MPCS without VAD",
-    "no_phase": "MPCS without phase (no use of conversation length)",
+    "no_phase": "MPCS without turn-position phase",
+    "no_prior_correction": "MPCS without prior correction",
 }
 
 
@@ -93,6 +94,20 @@ def figures(res: dict, tag: str) -> list[str]:
     ax.legend(frameon=False, fontsize=8, loc="upper left", bbox_to_anchor=(0, -0.12), ncol=3)
     ax.set_title(f"Strategy accuracy by position in the conversation, {res['split']} split", fontsize=10, color=INK, loc="left")
     fig.tight_layout(); p = FIG / f"esconv_accuracy_by_phase{tag}.png"; fig.savefig(p); plt.close(fig); files.append(p.name)
+    # 4. risk-coverage
+    fig, ax = plt.subplots(figsize=(6.4, 4.2), dpi=150)
+    n = len(res["_risk_coverage_full"]["mpcs_score"])
+    xs = np.linspace(0, 1, n + 1)[1:]
+    spec = [("mpcs_kg_margin", "MPCS, KG margin (its routing signal)", BLUE, "-"), ("mpcs_score", "MPCS, top score", BLUE, "--"),
+            ("tfidf_lr_text_context", "TF-IDF + LR (text + context), max prob", ORANGE, "-"), ("tfidf_lr_text", "TF-IDF + LR (text only), max prob", AQUA, "-"),
+            ("random_abstention", "Random abstention", MUTED, ":")]
+    for key, name, col, ls in spec:
+        ax.plot(xs[2:], 100 * np.array(res["_risk_coverage_full"][key])[2:], color=col, ls=ls, lw=1.8, label=name)
+    ax.set_xlabel("Coverage: share of turns on which the tool speaks (most confident first)", color=INK)
+    ax.set_ylabel("Top-1 accuracy on those turns (%)", color=INK); style(ax)
+    ax.legend(frameon=False, fontsize=7.5, loc="upper right")
+    ax.set_title(f"Accuracy against coverage, {res['split']} split", fontsize=10, color=INK, loc="left")
+    fig.tight_layout(); p = FIG / f"esconv_risk_coverage{tag}.png"; fig.savefig(p); plt.close(fig); files.append(p.name)
     return files
 
 
@@ -148,6 +163,25 @@ def write_all(res: dict, split: str) -> None:
     L.append(f"| {NAMES['mpcs']} | " + " | ".join(fmt(s['mpcs'], c) for c in ("top1", "macro_f1", "acc_positive_delta", "in_high_gain_set")) + " |")
     for k, m in res["ablations"].items():
         L.append(f"| {NAMES[k]} | " + " | ".join(fmt(m, c) for c in ("top1", "macro_f1", "acc_positive_delta", "in_high_gain_set")) + " |")
+    L.append("\n## Abstention: accuracy when the tool speaks only on its most confident turns\n")
+    L.append("| Confidence signal | Acc at 14% coverage (%) | at 25% (%) | at 50% (%) | at 100% (%) | AURC (lower is better) |"); L.append("|---|---|---|---|---|---|")
+    ab = res["abstention"]
+    labs = {"mpcs_kg_margin": "MPCS, KG margin (routing signal)", "mpcs_score": "MPCS, top score", "tfidf_lr_text_context": "TF-IDF + LR (text + context), max prob",
+            "tfidf_lr_text": "TF-IDF + LR (text only), max prob", "random_abstention": "Random abstention"}
+    for k, lab in labs.items():
+        L.append(f"| {lab} | " + " | ".join(fmt(ab[k], c) for c in ("acc@14", "acc@25", "acc@50", "acc@100")) + f" | {fmt(ab[k], 'aurc', pct=False)} |")
+    ap_ = res["abstention_paired"]
+    L.append("\nPaired differences in accuracy at equal coverage (conversation bootstrap):\n")
+    L.append("| Comparison | Coverage | Difference (points) | 95% CI | p |"); L.append("|---|---|---|---|---|")
+    for k, lab in (("mpcs_kg_margin_vs_lr_ctx", "MPCS KG margin minus LR (text + context)"), ("mpcs_score_vs_lr_ctx", "MPCS top score minus LR (text + context)"),
+                   ("lr_ctx_vs_random_at_25", "LR (text + context) minus random abstention"), ("mpcs_score_vs_random_at_25", "MPCS top score minus random abstention")):
+        c = ap_[k]; L.append(f"| {lab} | {100 * c['coverage']:.0f}% | {100 * c['diff']:+.2f} | [{100 * c['ci'][0]:+.2f}, {100 * c['ci'][1]:+.2f}] | {c['p_two_sided']:.3f} |")
+    L.append("\n## Calibration of the confidence scores\n")
+    L.append("| System | Mean confidence (%) | Accuracy (%) | ECE raw | ECE after temperature (fit on val) | NLL raw | NLL after temperature | T |"); L.append("|---|---|---|---|---|---|---|---|")
+    for k, lab in (("mpcs", "MPCS"), ("tfidf_lr_text_context", "TF-IDF + LR (text + context)"), ("tfidf_lr_text", "TF-IDF + LR (text only)")):
+        c = res["calibration"][k]
+        L.append(f"| {lab} | {100 * c['mean_confidence']:.1f} | {100 * c['accuracy']:.1f} | {c['ece_raw']:.3f} | {c['ece_temperature_scaled']:.3f} | {c['nll_raw']:.3f} | {c['nll_temperature_scaled']:.3f} | {c['temperature_fit_on_val']:.2f} |")
+    L.append("\nECE: 10 equal-width bins on the top score. Temperature scaling is fit on validation scores only.\n")
     if "learning_curve" in res:
         L.append("\n## Learning curve (" + res["split"] + " top-1 accuracy, % ; mean of 3 random subsets of train conversations below 100%)\n")
         L.append("| Share of train | Train examples | MPCS | TF-IDF + LR (text + context) | Majority |"); L.append("|---|---|---|---|---|")
@@ -160,8 +194,8 @@ def write_all(res: dict, split: str) -> None:
         L.append(f"- `figures/{f}`")
     L.append("\n## Caveats\n")
     L.append("- The label is the strategy a human supporter chose, not a measure of what helped; ESConv has one outcome per conversation, so outcome-weighted numbers mix many turns that share a single rating.\n"
-             "- The phase prior is a strong baseline here because phase is derived from the conversation's total length, which a live tool would not know. The `no_phase` ablation removes it from MPCS; the text-only classifier never sees it.\n"
-             "- `position` and phase use the conversation's total length, which a live tool would not know; the same applies to the benchmark's phase seed in the KG.\n"
+             "- Version 2. An earlier run derived `phase` from the conversation's total length, which a live tool cannot know, and MPCS's accuracy depended on it (30.0% fell to 21.3% without it). Phase is now computed from the absolute turn index (cut points from train terciles) everywhere: KG, memory, phase prior and classifier. That finding came from the first test run's ablation, so the test split is no longer untouched; the version-1 numbers are in git history. All tuning was redone on validation.\n"
+             "- A prior correction (divide scores by the train strategy prior to a tuned power) was added after the first run showed MPCS suggesting only three strategies.\n"
              "- Ablations keep the tuned values and are not re-tuned. The no-routing ablation equals the fixed exploratory-path baseline by construction.\n"
              "- ESConv is licensed CC BY-NC 4.0 and NRC VAD is non-commercial research only.\n")
     name = "ESCONV_RESULTS.md" if split == "test" else "ESCONV_RESULTS_val_debug.md"

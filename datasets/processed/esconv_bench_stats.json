@@ -3,6 +3,10 @@
  "vad_source": "NRC-VAD-Lexicon-v2.txt",
  "conversations": 1300,
  "examples": 17645,
+ "phase_turn_index_cuts_early_mid_late": [
+  10,
+  20
+ ],
  "supporter_turns_skipped_no_seeker_before": 731,
  "by_split": {
   "train": {
@@ -25,9 +29,9 @@
     "others": 2190
    },
    "phase": {
-    "early": 3760,
-    "mid": 4135,
-    "late": 4479
+    "early": 3894,
+    "mid": 4337,
+    "late": 4143
    },
    "with_delta_intensity": 11105,
    "with_next_feedback": 5347
@@ -52,9 +56,9 @@
     "others": 462
    },
    "phase": {
-    "early": 789,
-    "mid": 886,
-    "late": 951
+    "early": 837,
+    "mid": 934,
+    "late": 855
    },
    "with_delta_intensity": 2429,
    "with_next_feedback": 1126
@@ -79,9 +83,9 @@
     "others": 482
    },
    "phase": {
-    "early": 813,
-    "mid": 892,
-    "late": 940
+    "early": 836,
+    "mid": 940,
+    "late": 869
    },
    "with_delta_intensity": 2384,
    "with_next_feedback": 1132
