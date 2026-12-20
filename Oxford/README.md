@@ -1,0 +1,54 @@
+# Oxford: AI & Relationships submission (main candidate)
+
+Target: *Oxford Intersections: AI in Society*, **AI & Relationships** unit (OUP). 500-word abstract plus CV due **31 Dec 2026**
+to airelationshipscfp@gmail.com; accepted articles 5,000-8,000 words, final manuscript due 30 Mar 2027.
+
+Working title: **Relational Restraint: An Auditable Memory Mechanism for When AI Support Should Speak, Recall or Hold Back.**
+MPCS is framed as a *support tool* that assists a human supporter, who keeps every decision.
+
+## Layout
+
+| Path | What it holds |
+|:---|:---|
+| `shared/memlib.py`, `shared/bench.py` | lexical memory library: exact BM25, concept-graph fast and slow paths, MPCS routing and hold-back, metrics |
+| `datasets/esconv/` | ESConv (main supporter task); the code lives in `CogSci_Assistance/esconv_bench/` |
+| `datasets/locomo/` | LoCoMo long-term conversational memory (CC BY-NC 4.0) |
+| `datasets/longmemeval/` | LongMemEval-S cleaned: retrieval, abstention, scaling to 19,195 sessions (MIT) |
+| `datasets/hri_cues/` | companion-robot enjoyment ratings, Swedish (CC BY 4.0): engagement prediction and threshold replay |
+| `datasets/intima/` | INTIMA companionship prompts (CC BY 4.0), probe only |
+| `datasets/emowoz_cs/`, `datasets/reddit_companion/` | **not available**: need a form / data-use agreement; READMEs say what to do |
+| `results/RESULTS.md`, `results/figures/` | generated tables and four figures |
+| `manuscript/` | `abstract.md` (generated), `manuscript_draft.md`, `requirements_checklist.md`, `cv_notes.md`, `references_to_verify.md` |
+
+`datasets/*/raw/` is git-ignored (licences differ; LongMemEval is 290 MB).
+
+## Reproduce (repository root, Windows or Linux; NumPy and matplotlib only)
+
+```
+python Oxford/datasets/locomo/run_experiment.py        # ~10 s
+python Oxford/datasets/longmemeval/run_experiment.py   # ~3 min
+python Oxford/datasets/hri_cues/run_experiment.py      # ~4 min
+python Oxford/datasets/intima/run_experiment.py        # seconds
+python Oxford/build_report.py                          # tables and figures
+python Oxford/manuscript/build_abstract.py             # abstract from the result files
+python Oxford/manuscript/check_numbers.py              # flag numbers not found in results
+```
+
+Raw data: see each dataset's README for the source URL, licence and file names. The NRC VAD lexicon is expected at
+`datasets/raw/NRC-VAD-Lexicon-v2.txt` (non-commercial; download from saifmohammad.com).
+
+## Headline results (all from the scripts above)
+
+- **Memory access.** Graph indexing is ~6x faster than an exhaustive dense scan (ESConv), but gives **no advantage over exact
+  lexical scoring** on LoCoMo and LongMemEval; the routing adds overhead. At 19,195 sessions the fast path is 1.5x faster at a
+  5-point recall cost.
+- **Feedback.** ESConv supporters do not appear to adapt to approval (22.0% vs 21.4% strategy repeats). On real companion-robot
+  ratings the engine's threshold rises after good feedback and falls after poor feedback, the opposite of the over-reliance
+  worry, but with a "more willing to act after bad outcomes" side effect.
+- **Prediction.** A Rescorla-Wagner learner predicts next-exchange enjoyment better than the MPCS memory model.
+- **Restraint.** The tool's confidence is a weak signal for when to speak; lexical affect does not identify vulnerability prompts.
+
+## Honest limits
+
+Lexical retrieval only (no embedding model installed), single machine, small human-companion corpus, no outcome study with
+supporters. Two datasets that fit the call best need access you must arrange (see their READMEs).

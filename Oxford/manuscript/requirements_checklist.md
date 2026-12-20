@@ -1,0 +1,49 @@
+# Oxford Intersections: AI in Society, AI & Relationships unit: requirements and status
+
+Source of the call: the message forwarded by the user (Rose Guingrich, section editor, 13 Nov 2026). The philevents main call page
+could not be opened from this environment, so anything not in that message is **unverified**.
+
+## From the call (confirmed)
+
+| Item | Requirement | Status |
+|:---|:---|:---|
+| Abstract | 500 words | `abstract.md`, 478 words with title, generated from result files: **ready for your review** |
+| CV | required with the abstract | **yours to supply**; see `cv_notes.md` |
+| Where | airelationshipscfp@gmail.com | send from your own account; nothing has been sent |
+| Deadline | 31 December 2026 (time zone not stated in the message) | 10 days from 21 Dec; aim to send by 28 Dec |
+| If accepted | 5,000-8,000 words, peer reviewed; final manuscript due 30 March 2027 | draft is ~3,300 words; budget in `manuscript_draft.md` |
+| Fit | wellbeing, social robots, eldercare, friendship/romance ethics, regulation and design; any discipline, PhD students welcome | the draft touches wellbeing, companion robots (HRI CUES), eldercare context, design and regulation |
+
+## Not stated in the message: check on the official call page
+
+- Format of the abstract (plain text or a form), title and keyword requirements, co-author rules, reference style, word-count
+  rules for the full article (do references count?), whether a submission may already be under review elsewhere
+  (this work is also headed to CogSci 2027), and the publisher's policy on declaring AI assistance.
+
+## Things only you can do or decide
+
+1. Author list, affiliations, ORCID, corresponding author, and the CV (do not let a model write your CV facts).
+2. Whether to name this work as a position/empirical paper; the call also welcomes non-philosophy submissions.
+3. Whether to push the repository (nothing has been pushed) and which parts to make public. ESConv and LoCoMo are CC BY-NC
+   4.0 and the NRC lexicon is non-commercial; raw files are git-ignored.
+4. Ethics: the planned supporter study (Section 8) needs approval from your institution's ethics board before any data collection.
+5. Dataset access that needs a person: EmoWOZ-CS form (https://lt3.ugent.be/resources/emowoz-cs-en-nl/) and the data-use
+   agreement for the "Illusions of Intimacy" Reddit companion chats (contact the paper's authors).
+6. Decide whether `oxford_abstract.md` (older version) and `oxford_abstract_v2_draft.md` should be replaced by `abstract.md`.
+   The old drafts overstate the speed result; see "Corrections" below.
+
+## Corrections you should know about
+
+- The earlier abstract draft said graph indexing is "about six times faster". That holds against an exhaustive *dense* scan
+  (ESConv, 12,374 episodes) only. Against an inverted-index lexical baseline (LoCoMo, LongMemEval) there is no advantage and
+  the routing adds overhead. `abstract.md` states both.
+- The ESConv test split was touched once before a leak fix; see Section 5 of the draft.
+
+## Before submission: checks
+
+- [ ] Re-run `python Oxford/build_report.py`, `python Oxford/manuscript/build_abstract.py`, `python Oxford/manuscript/check_numbers.py`.
+- [ ] Verify every citation in `references_to_verify.md` against its source.
+- [ ] Check the supporter-approval caveat (whether ESConv supporters saw the ratings) in the ESConv paper's collection protocol.
+- [ ] Read Sections 5.4 (threshold direction) and 5.5 (INTIMA probe): they are the claims most open to challenge.
+- [ ] Confirm word counts: abstract at most 500; full article 5,000-8,000.
+- [ ] Add a declaration on AI assistance if the publisher requires one.

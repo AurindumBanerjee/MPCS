@@ -1,0 +1,4 @@
+# raw downloads are never committed (licences differ; sizes are large for LongMemEval)
+datasets/*/raw/
+datasets/*/processed/*.jsonl
+__pycache__/
