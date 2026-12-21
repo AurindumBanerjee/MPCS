@@ -196,4 +196,124 @@ def learned_router(tune_recs, test_recs, rec10, tol: float = 0.01) -> dict:
     if chosen:
         s_te = pte >= chosen["p_threshold"]
         out["chosen_test"] = {"slow_share": float(s_te.mean()), "recall@10": float(np.where(s_te, hyb_te, fast_te).mean())}
+        # per query: the router's recall minus what random routing gets on average at the same encoder share
+        expected_random = fast_te + s_te.mean() * (hyb_te - fast_te)
+        out["chosen_test"]["minus_random"] = M.paired_boot(np.where(s_te, hyb_te, fast_te), expected_random, n_boot=10000)
+        out["chosen_test"]["minus_hybrid"] = M.paired_boot(np.where(s_te, hyb_te, fast_te), hyb_te, n_boot=10000)
+    return out
+
+
+# ----------------------------------------------------------------------------- shared evaluation
+MARGINS = [0.0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.6, 0.8, 1.0, 1e9]
+
+
+def metrics(top, q, ids) -> dict:
+    return {"recall@5": M.recall_at_k(top, q["gold"], ids, 5), "recall@10": M.recall_at_k(top, q["gold"], ids, 10),
+            "mrr": M.mrr(top, q["gold"], ids)}
+
+
+def summarize(rows) -> dict:
+    lat = np.array([r["ms"] for r in rows])
+    out = {"n": len(rows), "latency_ms_median": float(np.median(lat)), "latency_ms_mean": float(lat.mean()),
+           "latency_ms_p95": float(np.percentile(lat, 95)),
+           "encoder_share": float(np.mean([r.get("slow", False) for r in rows]))}
+    for k in ("recall@5", "recall@10", "mrr"):
+        out[k] = M.boot_ci([r[k] for r in rows])
+    return out
+
+
+def system_rows(items, name):
+    return [{**metrics(r[name][0], q, ids), "ms": r[name][1], "slow": name in ("dense", "hybrid", "hnsw")} for q, ids, r in items]
+
+
+def routed_rows(items, m, nov=0.35, cmin=10, cov=0.0):
+    rows = []
+    for q, ids, r in items:
+        top, ms, slow = routed_result(r, m, nov, cmin, cov)
+        rows.append({**metrics(top, q, ids), "ms": ms, "slow": slow})
+    return rows
+
+
+def pick_margin(tune, tol: float = 0.01):
+    """Smallest encoder share whose tuning recall@10 is within `tol` of always using the hybrid."""
+    target = np.mean([x["recall@10"] for x in system_rows(tune, "hybrid")]) - tol
+    sweep = []
+    for m in MARGINS:
+        rows = routed_rows(tune, m)
+        sweep.append((m, float(np.mean([x["recall@10"] for x in rows])), float(np.mean([x["slow"] for x in rows]))))
+    for m, rc, _ in sorted(sweep, key=lambda x: x[2]):
+        if rc >= target:
+            return m, sweep
+    return 1e9, sweep
+
+
+def evaluate_routing(tune, test) -> dict:
+    """All systems, routed vs random vs oracle, routing-signal ablations, Pareto sweep, paired tests."""
+    res: dict = {"systems": {}, "routing_ablation": {}, "pareto_test": []}
+    base = {n: system_rows(test, n) for n in ("lex", "fast", "dense", "hybrid", "hnsw")}
+    for n, rows in base.items():
+        res["systems"][n] = summarize(rows)
+    chosen, sweep = pick_margin(tune)
+    res["router_margin"], res["router_sweep_tune"] = chosen, sweep
+    mp = routed_rows(test, chosen)
+    res["systems"]["mpcs_routed"] = summarize(mp)
+    share = res["systems"]["mpcs_routed"]["encoder_share"]
+    fast = np.array([x["recall@10"] for x in base["fast"]])
+    hyb = np.array([x["recall@10"] for x in base["hybrid"]])
+    draws = [np.random.default_rng(s).random(len(test)) < share for s in range(20)]
+    rand = np.mean([np.where(d, hyb, fast) for d in draws], axis=0)
+    res["systems"]["random_routing_same_share"] = {
+        "recall@10": M.boot_ci(rand), "recall@5": M.boot_ci(np.mean(
+            [np.where(d, [x["recall@5"] for x in base["hybrid"]], [x["recall@5"] for x in base["fast"]]) for d in draws], axis=0)),
+        "mrr": M.boot_ci(np.mean([np.where(d, [x["mrr"] for x in base["hybrid"]], [x["mrr"] for x in base["fast"]]) for d in draws], axis=0)),
+        "encoder_share": share, "n": len(test),
+        "latency_ms_median": float(np.median([(r["hybrid"][1] + r["fast"][1]) if d else r["fast"][1] for (_, _, r), d in zip(test, draws[0])])),
+        "latency_ms_mean": float(np.mean([(r["hybrid"][1] + r["fast"][1]) if d else r["fast"][1] for (_, _, r), d in zip(test, draws[0])]))}
+    oracle = []
+    for (q, ids, r), a, b in zip(test, fast, hyb):
+        slow = b > a
+        top, ms = (r["hybrid"][0], r["hybrid"][1] + r["fast"][1]) if slow else r["fast"]
+        oracle.append({**metrics(top, q, ids), "ms": ms, "slow": bool(slow)})
+    res["systems"]["oracle_routing"] = summarize(oracle)
+    # one routing signal at a time, each thresholded on the tuning set by the same rule
+    target = np.mean(np.array([x["recall@10"] for x in system_rows(tune, "hybrid")])) - 0.01
+    grids = {"margin": [(m, 9, 0, 0.0) for m in MARGINS], "novelty": [(-1, n, 0, 0.0) for n in (0.5, 0.35, 0.2, 0.1, 0.0, -1.0)],
+             "coverage": [(-1, 9, 0, c) for c in (0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 1.01)],
+             "candidates": [(-1, 9, c, 0.0) for c in (1, 5, 10, 20, 40, 80, 10**9)]}
+    for kind, grid in grids.items():
+        cand = []
+        for cfg in grid:
+            rows = routed_rows(tune, *cfg)
+            cand.append((cfg, np.mean([x["recall@10"] for x in rows]), np.mean([x["slow"] for x in rows])))
+        ok = [c for c in sorted(cand, key=lambda x: x[2]) if c[1] >= target]
+        cfg = ok[0][0] if ok else grid[-1]
+        res["routing_ablation"][f"signal_{kind}_only"] = {"cfg": cfg, **summarize(routed_rows(test, *cfg))}
+    for m in MARGINS:
+        rows = routed_rows(test, m)
+        sh = float(np.mean([x["slow"] for x in rows]))
+        rr = np.mean([np.where(np.random.default_rng(100 + s).random(len(test)) < sh, hyb, fast).mean() for s in range(10)])
+        res["pareto_test"].append({"margin": m, "slow_share": sh, "recall@10": float(np.mean([x["recall@10"] for x in rows])),
+                                   "mean_ms": float(np.mean([x["ms"] for x in rows])), "random_same_share_recall@10": float(rr)})
+    r10 = lambda rows: [x["recall@10"] for x in rows]  # noqa: E731
+    res["paired"] = {"hybrid_minus_lex": M.paired_boot(r10(base["hybrid"]), r10(base["lex"])),
+                     "dense_minus_lex": M.paired_boot(r10(base["dense"]), r10(base["lex"])),
+                     "mpcs_routed_minus_hybrid": M.paired_boot(r10(mp), r10(base["hybrid"])),
+                     "mpcs_routed_minus_random": M.paired_boot(r10(mp), rand),
+                     "mpcs_routed_minus_fast": M.paired_boot(r10(mp), r10(base["fast"])),
+                     "hnsw_minus_dense": M.paired_boot(r10(base["hnsw"]), r10(base["dense"]))}
+    rec10 = lambda it, name: M.recall_at_k(it[2][name][0], it[0]["gold"], it[1], 10)  # noqa: E731
+    res["learned_router"] = learned_router(tune, test, rec10)
+    return res
+
+
+ABSTENTION_SIGNALS = {"lexical_coverage": "coverage", "lexical_top_score": "lex_top_score",
+                      "dense_top_cosine": "dense_top", "hybrid_top_score": "hybrid_top"}
+
+
+def abstention(pos_items, neg_items) -> dict:
+    out = {}
+    for name, key in ABSTENTION_SIGNALS.items():
+        pos = np.array([r["feat"][key] for _, _, r in pos_items])
+        neg = np.array([r["feat"][key] for _, _, r in neg_items])
+        out[name] = {"auroc": M.auroc(pos, neg), "n_pos": len(pos), "n_neg": len(neg)}
     return out

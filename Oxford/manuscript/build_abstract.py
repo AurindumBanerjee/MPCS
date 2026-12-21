@@ -19,6 +19,9 @@ ws = J(ROOT / "CogSci_Assistance/reports/esconv_supporter_wsls.json")
 lm = J(ROOT / "Oxford/datasets/longmemeval/results/longmemeval_results.json")
 hc = J(ROOT / "Oxford/datasets/hri_cues/results/hri_cues_results.json")
 it = J(ROOT / "Oxford/datasets/intima/results/intima_results.json")
+ld = J(ROOT / "Oxford/datasets/locomo/results/locomo_dense_results.json")
+md = J(ROOT / "Oxford/datasets/longmemeval/results/longmemeval_dense_results.json")
+idn = J(ROOT / "Oxford/datasets/intima/results/intima_dense_results.json")
 
 big = lm["scaling"]["sizes"][max(lm["scaling"]["sizes"], key=int)]
 ex, rf = big["systems"]["bm25_exact"], big["systems"]["kg_reflex"]
@@ -49,6 +52,12 @@ V = {
     "mem": f"{rm['mpcs_memory']['rmse_mean_over_participants'][0]:.2f}",
     "drift": f"{C['drift_adaptive'][0]:+.3f}",
     "step_low": f"{low_bin:+.4f}", "step_high": f"{high_bin:+.4f}",
+    "lc_lex": f"{ld['systems']['lex']['recall@10'][0]:.3f}", "lc_hyb": f"{ld['systems']['hybrid']['recall@10'][0]:.3f}",
+    "lm_lex": f"{md['systems']['lex']['recall@10'][0]:.3f}", "lm_hyb": f"{md['systems']['hybrid']['recall@10'][0]:.3f}",
+    "enc_lo": f"{ld['info']['median_query_encode_ms']:.0f}", "enc_hi": f"{md['info']['median_query_encode_ms']:.0f}",
+    "lm_share": f"{100 * md['learned_router']['chosen_test']['slow_share']:.0f}",
+    "lm_rr": f"{md['learned_router']['chosen_test']['recall@10']:.3f}",
+    "intima_dense": f"{idn['tests']['distress_k25']['auroc']:.2f}",
     "intima_auc": f"{it['tests']['auroc_vulnerability_vs_rest_attention']['auroc']:.2f}",
 }
 
@@ -56,11 +65,11 @@ TEMPLATE = """# Relational Restraint: An Auditable Memory Mechanism for When AI 
 
 Human relationships with AI companions and supporters are built from repeated exchanges, and whether they help or harm often turns on timing: when the system answers at once, when it draws on what it knows of a person, and when it holds back. Current systems make that allocation implicitly, and many adapt to signs of approval, which raises a wellbeing concern: sustained positive feedback may erode the caution that a supporter, or a user, should keep. We ask how to make that allocation explicit and auditable.
 
-We present MPCS, a dual-process memory mechanism for a support tool that assists a human supporter, who keeps every decision. A fast path answers when the evidence is clear; a slow path consults similar past episodes and a knowledge graph built from them; it can also hold back, and each suggestion carries the links and episodes behind it. We test it on five open corpora: ESConv emotional-support conversations ({es_turns} turns from {es_convs} held-out conversations), LoCoMo and LongMemEval long-term conversational memory, HRI CUES (enjoyment ratings of {hri_p} older adults talking with a companion robot) and INTIMA companionship prompts.
+We present MPCS, a dual-process memory mechanism for a support tool that assists a human supporter, who keeps every decision. A fast path answers when the evidence is clear; a slow path consults past episodes and a knowledge graph; it can hold back, and suggestions carry the evidence behind them. We test it on five open corpora: ESConv emotional-support conversations ({es_turns} held-out turns), LoCoMo and LongMemEval long-term conversational memory, HRI CUES (enjoyment ratings of {hri_p} older adults talking with a companion robot) and INTIMA companionship prompts.
 
-The results are mixed. On ESConv the tool chose the strategy the supporter used {es_acc}% of the time ({es_lo} to {es_hi}), against {es_maj}% for always suggesting the commonest strategy, but it did not exceed a conversation-phase prior ({es_phase}%). Memory access: against an exhaustive dense scan, graph indexing was about six times faster ({dense_kg} against {dense_flat} ms) while recovering {dense_recall}% of the exact neighbours; against a strong lexical baseline on LoCoMo and LongMemEval it gave no accuracy or speed advantage, and routing added overhead. At {n_big} sessions the fast path took {lex_fast_ms} ms against {lex_exact_ms} ms for exact scoring, with recall {lex_fast_rec} against {lex_exact_rec}.
+The results are mixed. On ESConv the tool chose the strategy the supporter used {es_acc}% of the time ({es_lo} to {es_hi}), above the {es_maj}% of always suggesting the commonest strategy but not above a conversation-phase prior ({es_phase}%). For memory, adding dense embeddings to lexical search raised recall of the right memories (recall@10 from {lc_lex} to {lc_hyb} on LoCoMo and from {lm_lex} to {lm_hyb} on a LongMemEval subset), but the query encoder then dominates response time ({enc_lo} to {enc_hi} ms against under 1 ms). A fast/slow router should decide when to pay that cost. Our hand-set margin and novelty rule did no better than random routing. A router learned from the same cheap signals beat random routing on LongMemEval, encoding {lm_share}% of queries for recall {lm_rr}, but not on LoCoMo.
 
-Two findings bear on wellbeing. Human supporters did not appear to adapt to approval: across {wsls_n} supporter turns they repeated a strategy {stay_win}% of the time after high seeker ratings and {stay_lose}% after low ones; we cannot confirm what supporters saw, so this is a hypothesis. And in {hri_x} robot-companion exchanges, where {hri_low}% of rewards were low, the engine's action threshold moved against the over-reliance worry, rising after good feedback ({step_high} per step) and falling after poor feedback ({step_low}), by small amounts (mean drift {drift}), so it would act more readily after bad experiences. A simple learning model ({rw} RMSE) predicted a person's next enjoyment rating slightly better than our memory model ({mem}). Lexical affect and novelty signals did not single out vulnerability prompts (AUROC {intima_auc}; 0.5 is chance), so they cannot be the safety mechanism.
+Two findings bear on wellbeing. Human supporters did not appear to adapt to approval: across {wsls_n} supporter turns they repeated a strategy {stay_win}% of the time after high seeker ratings and {stay_lose}% after low ones; we cannot confirm what supporters saw, so this is a hypothesis. And in {hri_x} robot-companion exchanges, where {hri_low}% of rewards were low, the engine's action threshold moved against the over-reliance worry, rising after good feedback ({step_high} per step) and falling after poor feedback ({step_low}), by small amounts, so it would act more readily after bad experiences. Word-level affect and novelty signals did not single out vulnerability prompts (AUROC {intima_auc}; 0.5 is chance). Similarity to real distressed seekers did better (AUROC {intima_dense}), on machine-written prompts, so it is a lead and not yet a safety mechanism.
 
 Our contribution is an auditable design pattern for relational restraint, with its limits stated. We do not claim that the tool helps people; that needs a study with supporters, which we outline, and we draw implications for design and regulation.
 """

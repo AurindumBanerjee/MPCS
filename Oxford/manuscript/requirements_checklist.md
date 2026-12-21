@@ -11,7 +11,7 @@ could not be opened from this environment, so anything not in that message is **
 | CV | required with the abstract | **yours to supply**; see `cv_notes.md` |
 | Where | airelationshipscfp@gmail.com | send from your own account; nothing has been sent |
 | Deadline | 31 December 2026 (time zone not stated in the message) | 10 days from 21 Dec; aim to send by 28 Dec |
-| If accepted | 5,000-8,000 words, peer reviewed; final manuscript due 30 March 2027 | draft is ~3,300 words; budget in `manuscript_draft.md` |
+| If accepted | 5,000-8,000 words, peer reviewed; final manuscript due 30 March 2027 | draft is ~3,900 words; budget in `manuscript_draft.md` |
 | Fit | wellbeing, social robots, eldercare, friendship/romance ethics, regulation and design; any discipline, PhD students welcome | the draft touches wellbeing, companion robots (HRI CUES), eldercare context, design and regulation |
 
 ## Not stated in the message: check on the official call page
@@ -34,9 +34,9 @@ could not be opened from this environment, so anything not in that message is **
 
 ## Corrections you should know about
 
-- The earlier abstract draft said graph indexing is "about six times faster". That holds against an exhaustive *dense* scan
-  (ESConv, 12,374 episodes) only. Against an inverted-index lexical baseline (LoCoMo, LongMemEval) there is no advantage and
-  the routing adds overhead. `abstract.md` states both.
+- Earlier abstract drafts said graph indexing is "about six times faster". That holds against an exhaustive dense scan (ESConv)
+  only, and `abstract.md` no longer claims it. The speed question is now whether the router can avoid the query encoder: the
+  hand-set MPCS rule cannot; a learned router does modestly on LongMemEval and not on LoCoMo.
 - The ESConv test split was touched once before a leak fix; see Section 5 of the draft.
 
 ## Before submission: checks

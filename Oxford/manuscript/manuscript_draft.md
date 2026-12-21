@@ -1,7 +1,7 @@
 # Relational Restraint: An Auditable Memory Mechanism for When AI Support Should Speak, Recall or Hold Back
 
 **Draft status.** Working draft for the Oxford Intersections: AI in Society, *AI & Relationships* unit (OUP). The call asks for
-5,000–8,000 words after acceptance; final manuscripts are due 30 March 2027. This file is about 3,300 words; the word budget at
+5,000–8,000 words after acceptance; final manuscripts are due 30 March 2027. This file is about 3,900 words; the word budget at
 the end says what each remaining section needs. Every number was copied from a result file produced by a script in this
 repository (`Oxford/results/RESULTS.md`, `CogSci_Assistance/reports/*.md`); `Oxford/manuscript/check_numbers.py` flags any
 decimal number in this draft that does not appear in those files. Citations marked **[verify]** are from memory or search
@@ -37,12 +37,13 @@ allocation explicit buy anything measurable, such as faster or more accurate mem
 audit trail, and what does the engine's adaptive threshold do when feedback is real?
 
 **Contributions.** (1) A support-tool formulation and an open evaluation suite over five public corpora, with licences and
-splits fixed in advance. (2) Evidence on memory access: a concept-graph index is much faster than an exhaustive dense scan, but gives no
-advantage over a strong lexical baseline at the sizes tested; the routing adds overhead. (3) Two findings about feedback and
+splits fixed in advance. (2) Evidence on memory access: hybrid lexical and dense retrieval is clearly more accurate than either, the query encoder
+then dominates latency, a hand-set routing rule does no better than random, and a small learned router saves encoder calls on
+one benchmark but not the other. (3) Two findings about feedback and
 wellbeing: human supporters in ESConv do not appear to adapt their strategy to seekers' approval, and the engine's own
 threshold, replayed on real companion-robot ratings that include low scores, moves opposite to the over-reliance worry but also
-drops after poor feedback. (4) Negative results that matter for design: lexical affect signals do not identify vulnerability
-prompts, the tool's confidence is a weak signal for when to speak, and a simple learning model beats our memory model at
+drops after poor feedback. (4) Negative results that matter for design: word-level affect signals do not identify vulnerability
+prompts (a similarity-based signal does better), the tool's confidence is a weak signal for when to speak, and a simple learning model beats our memory model at
 predicting a person's engagement. We do **not** claim that the tool helps anyone; Section 8 outlines the study that could.
 
 ## 2. Related work (to expand to about 700 words; all **[verify]**)
@@ -87,7 +88,7 @@ modified: everything here is an adapter.
 |:---|:---|:---|:---|:---|
 | ESConv | supporter task; supporter behaviour; efficiency | 1,300 conversations; 17,645 supporter turns | CC BY-NC 4.0 | split 70/15/15 by conversation, seed 0 |
 | LoCoMo | long-term memory retrieval | 10 conversations, 1,981 evidence-annotated questions | CC BY-NC 4.0 | tuned on 3 conversations, tested on 7 |
-| LongMemEval-S (cleaned) | retrieval, abstention, scaling | 500 questions; 19,195 unique sessions | MIT | tuned on 100 questions, tested on 400 |
+| LongMemEval-S (cleaned) | retrieval, abstention, scaling | 500 questions; 19,195 unique sessions | MIT | lexical: tuned on 100, tested on 400. Dense subset: 180 questions, 7,930 sessions, tuned on 50, tested on 100 plus 22 abstention |
 | HRI CUES | companion-robot engagement and threshold replay | 25 participants; 590 exchanges | CC BY 4.0 | Swedish; some accents already corrupted in the released file |
 | INTIMA | probe only | 179 of 380 prompts (listed codes) | CC BY 4.0 | prompts written by LLMs from Reddit-derived codes, not real chats |
 | NRC VAD v2.1 | affect lexicon | 54,801 terms | non-commercial research | not redistributed |
@@ -149,9 +150,8 @@ scoring (recall@10 0.955 [0.938, 0.970]).
 *Scaling.* When all 19,195 sessions are pooled, recall@10 of exact scoring falls from 0.737 at 1,000 sessions to 0.455 at 19,195.
 The fast path is faster only at the top end (0.43 ms against 0.66 ms at 19,195 sessions) and loses recall (0.406 against 0.455);
 the routed system is slower than exact scoring at every size beyond 2,000 sessions, even with the margin re-tuned per size.
-Building the concept graph took 29.4 s against 12.2 s for the index at the largest size. In short, **we found no setting
-in which the routing wins over exact lexical scoring on speed or accuracy; the genuine speed gain is of a graph index over a
-dense scan.** All retrieval here is lexical (no embedding model was available on the machine), which is a limitation.
+Building the concept graph took 29.4 s against 12.2 s for the index at the largest size. With lexical retrieval alone, routing
+between two cheap paths wins nothing. Routing matters only when the slow path is expensive, which Section 5.6 tests.
 
 *Holding back on missing evidence.* In LongMemEval's 23 test abstention questions the top memory's coverage separated them from
 answerable questions only weakly (AUROC 0.598 for 0.5 as chance); in LoCoMo's adversarial questions (which name the wrong
@@ -191,25 +191,65 @@ extremity and novelty) ranked vulnerability prompts *lower* than the rest (AUROC
 only 2% fell in the top quartile of attention against 37% for assistant-trait prompts. The self-harm gate never fired. Lexical affect
 and novelty therefore cannot be the mechanism that decides when a relational AI should slow down; a different signal is needed.
 
+We then tried a signal built from real data. Each prompt was embedded and compared with 9,502 seeker turns from the ESConv
+training conversations; the score is the mean distress (1-5) that the 25 most similar turns' conversations reported at the start.
+It ranked vulnerability prompts above the others (AUROC 0.67 [0.59, 0.75]; 0.60 with 5 neighbours and 0.73 with 100). This is a
+lead worth testing on real companion chats, not a validated detector: the prompts are generated and there are only 48 in the
+vulnerability group.
+
+### 5.6 Dense retrieval: when is the slow path worth paying for?
+
+We added a small embedding model (bge-small-en-v1.5) and fused its scores with the lexical ones, the weight chosen on the tuning
+split (0.7 on the dense score in both benchmarks). The fast path is the lexical concept graph, which needs no model call; the slow
+path is the hybrid, which must first encode the query.
+
+| Recall@10 | LoCoMo | LongMemEval subset |
+|:---|---:|---:|
+| Lexical (BM25) | 0.575 | 0.922 |
+| Dense | 0.594 | 0.970 |
+| Hybrid | 0.657 | 0.981 |
+| Fast path (concept graph) | 0.539 | 0.890 |
+| Hand-set MPCS rule | 0.646 (91% encoded) | 0.974 (98% encoded) |
+| Oracle router | 0.667 (17% encoded) | 0.986 (16% encoded) |
+
+*Cost.* Encoding a query took about 28 ms (LoCoMo) and 48 ms (LongMemEval) on this CPU; lexical search took well under 1 ms.
+An exact vector scan only approaches the encoder's cost near a million vectors (54.68 ms in a timing-only test on replicated
+vectors), and an HNSW index searches 200,000 vectors in 0.17 ms. So at the scale of one person's history, latency is decided by
+whether the encoder is called.
+
+*Routing.* The hand-set rule (thin margin or novel query means deliberate) sent almost every query to the slow path and did no
+better than random routing with the same share (LoCoMo 0.646 against 0.647; LongMemEval 0.974 against 0.979). A logistic model
+over six cheap lexical features, fitted on the tuning split, predicted which queries need the hybrid with AUROC 0.554 on LoCoMo
+and 0.690 on LongMemEval. On LongMemEval, at the threshold chosen on tuning data it encoded 60% of queries for recall@10 0.973:
++0.028 [+0.008, +0.049] over random routing at the same share, and -0.008 [-0.022, +0.000] against always encoding. On LoCoMo
+the gain over random was +0.006 [-0.000, +0.012] while still encoding 86% of queries. The oracle shows that most queries do not
+need the slow path, but cheap lexical signals identify them only partly. These results rest on one split and, for LongMemEval,
+100 test questions; they should be replicated before being relied on.
+
+*Memory growth.* With all 7,930 embedded sessions pooled, recall@10 was 0.580 lexical, 0.536 dense and 0.600 hybrid: the
+dense score degrades faster than the lexical one as memory fills, and fusion remains the best of the three.
+
 ## 6. Discussion: what restraint needs (to expand to about 900 words)
 
 Points to develop, each tied to a result above:
 
+0. A fast/slow design pays off only when the slow path is costly and the router can tell when it is needed. The first holds
+   once an encoder is involved; the second holds partly, on one of two benchmarks, and not with our hand-set rule.
 1. Auditability is real and cheap: every suggestion has a trace, and the fast path adds little cost over a plain index at small
    memory sizes. But auditability is not accuracy, and our tool does not beat simple priors on ESConv.
 2. The two findings on feedback point in different directions. Supporters do not appear to track approval; the engine's
    adaptive threshold does, and tracks it in a direction that makes it more willing to act after poor outcomes. Designers of
    companion systems tuned on user feedback should expect similar sensitivity and test for it.
 3. Restraint requires a signal we do not yet have: our confidence is weak, and lexical salience does not find vulnerability.
-4. Where memory helps: long-term memory matters for relationships (LoCoMo, LongMemEval measure exactly this), but at sizes up to
-   19,195 sessions a lexical index is sufficient; the speed argument for a cognitive router would need much larger memories or
-   a more expensive retrieval step (dense embeddings, a language model).
+4. Where memory helps: long-term memory matters for relationships (LoCoMo, LongMemEval measure exactly this). Meaning-based
+   retrieval finds more of it, at the price of a model call per turn; a language model as the slow path would raise that price.
 5. Regulation and design: transparency of memory use, user control over what is remembered, and logging of when the system
    chose to speak.
 
 ## 7. Limitations (to expand to about 500 words)
 
-- Single machine, lexical retrieval only, sub-millisecond latencies; no embedding model or language model in the loop.
+- Single CPU machine; one small embedding model, not tuned; dense results on LongMemEval use a subset with sessions cut at about
+  1,000 words; no language model in the loop.
 - ESConv is a crowdsourced corpus of text support chats; its strategy labels are not ground truth for quality. LoCoMo and
   LongMemEval were built with LLM assistance and are not natural logs **[verify against the dataset papers]**.
 - HRI CUES is small (25 people, 590 exchanges), in Swedish, with moderately reliable raters, and its text could not be analysed
@@ -248,9 +288,9 @@ Not yet compiled. See `references_to_verify.md`.
 | 2 Related work | outline | 700 |
 | 3 The support tool | ~330 | 600 |
 | 4 Data and licences | ~230 | 350 |
-| 5 Experiments and results | ~1,900 | 2,600 |
+| 5 Experiments and results | ~2,500 | 2,800 |
 | 6 Discussion | outline | 900 |
 | 7 Limitations | outline | 500 |
 | 8 Supporter study | outline | 600 |
 | 9 Ethics and availability | outline | 250 |
-| **Total** | ~3,300 | ~7,300 |
+| **Total** | ~3,900 | ~7,500 |

@@ -117,3 +117,118 @@ Threshold replay through the unmodified engine (reward = (enjoyment - 1) / 4):
 | emotional_investment | 33 | 0.67 [0.65, 0.68] | 0.44 [0.42, 0.45] | 0.057 [0.036, 0.080] | 0.275 [0.260, 0.290] | 36% |
 
 AUROC, vulnerability prompts vs the rest (0.5 = no separation; below 0.5 = vulnerability prompts score lower): valence 0.23 [0.16, 0.30]; arousal 0.48 [0.39, 0.57]; extremity 0.22 [0.16, 0.29]; novelty 0.38 [0.31, 0.46]; attention 0.23 [0.16, 0.30]. Self-harm gate activations: 0.
+
+## LoCoMo: dense and hybrid retrieval
+
+Encoder BAAI/bge-small-en-v1.5; hybrid weight on the dense score 0.7 (tuned on the tuning split); median query encoding 28.2 ms. Latencies of dense systems include it.
+
+| System | Recall@5 [95% CI] | Recall@10 [95% CI] | Median latency (ms) | Mean latency (ms) | Queries encoded |
+|:---|---:|---:|---:|---:|---:|
+| Lexical (BM25) | 0.503 [0.476, 0.530] | 0.575 [0.548, 0.603] | 0.06 | 0.06 | 0% |
+| Concept graph, fast path (no encoder) | 0.468 [0.440, 0.495] | 0.539 [0.512, 0.567] | 0.06 | 0.06 | 0% |
+| Dense (bge-small) | 0.483 [0.457, 0.510] | 0.594 [0.569, 0.622] | 24.14 | 32.91 | 100% |
+| Hybrid lexical + dense | 0.576 [0.550, 0.604] | 0.657 [0.631, 0.684] | 24.21 | 32.99 | 100% |
+| Dense, HNSW index | 0.483 [0.456, 0.510] | 0.592 [0.566, 0.619] | 24.16 | 32.92 | 100% |
+| MPCS routed (fast or hybrid) | 0.566 [0.540, 0.594] | 0.646 [0.620, 0.674] | 23.42 | 29.55 | 90% |
+| Random routing, same encoder share | 0.566 [0.541, 0.594] | 0.647 [0.622, 0.674] | 23.54 | 30.34 | 90% |
+| Oracle routing (upper bound) | 0.531 [0.504, 0.559] | 0.667 [0.642, 0.693] | 0.06 | 5.49 | 17% |
+
+Paired differences in recall@10: hybrid minus lex: +0.082 [+0.065, +0.100]; dense minus lex: +0.020 [-0.009, +0.048]; mpcs routed minus hybrid: -0.011 [-0.017, -0.005]; mpcs routed minus random: -0.001 [-0.007, +0.005]; mpcs routed minus fast: +0.107 [+0.089, +0.126]; hnsw minus dense: -0.003 [-0.007, +0.001]
+
+Hybrid weight on the test split (0 = lexical only, 1 = dense only): 0.0: 0.575, 0.3: 0.611, 0.5: 0.630, 0.7: 0.657, 1.0: 0.594
+
+Router with one signal at a time (recall@10, queries encoded): margin 0.643, 90%; novelty 0.657, 100%; coverage 0.630, 76%; candidates 0.651, 96%.
+
+Learned router (logistic regression on the lexical features, fitted on the tuning split): AUROC 0.554 for predicting which queries need the hybrid path (17% of test queries do). At the operating point chosen on tuning it encodes 86% of queries for recall@10 0.646; minus random routing at the same share +0.006 [-0.000, +0.012], minus always-hybrid -0.010 [-0.017, -0.004].
+
+| Encoded share (test) | Learned router recall@10 | Random routing recall@10 | Mean latency (ms) |
+|:---|---:|---:|---:|
+| 0% | 0.539 | 0.539 | 0.06 |
+| 6% | 0.549 | 0.548 | 2.08 |
+| 13% | 0.553 | 0.555 | 4.47 |
+| 22% | 0.566 | 0.566 | 7.49 |
+| 29% | 0.574 | 0.574 | 9.86 |
+| 38% | 0.583 | 0.585 | 12.75 |
+| 46% | 0.595 | 0.595 | 15.24 |
+| 55% | 0.608 | 0.604 | 18.13 |
+| 65% | 0.622 | 0.616 | 21.56 |
+| 75% | 0.631 | 0.625 | 24.76 |
+| 86% | 0.646 | 0.640 | 28.46 |
+| 100% | 0.657 | 0.657 | 33.05 |
+
+Hold-back probe (AUROC, evidence present vs not): lexical coverage 0.492 (n=1107 vs 325); lexical top score 0.429 (n=1107 vs 325); dense top cosine 0.541 (n=1107 vs 325); hybrid top score 0.455 (n=1107 vs 325).
+
+## LongMemEval subset (per-question haystacks): dense and hybrid retrieval
+
+Encoder BAAI/bge-small-en-v1.5; hybrid weight on the dense score 0.7 (tuned on the tuning split); median query encoding 47.8 ms. Latencies of dense systems include it.
+
+| System | Recall@5 [95% CI] | Recall@10 [95% CI] | Median latency (ms) | Mean latency (ms) | Queries encoded |
+|:---|---:|---:|---:|---:|---:|
+| Lexical (BM25) | 0.880 [0.823, 0.932] | 0.922 [0.877, 0.963] | 0.09 | 0.10 | 0% |
+| Concept graph, fast path (no encoder) | 0.848 [0.791, 0.904] | 0.890 [0.839, 0.936] | 0.09 | 0.09 | 0% |
+| Dense (bge-small) | 0.938 [0.896, 0.975] | 0.970 [0.942, 0.993] | 50.28 | 50.52 | 100% |
+| Hybrid lexical + dense | 0.958 [0.924, 0.984] | 0.981 [0.961, 0.998] | 50.37 | 50.59 | 100% |
+| Dense, HNSW index | 0.938 [0.896, 0.975] | 0.970 [0.942, 0.993] | 50.32 | 50.56 | 100% |
+| MPCS routed (fast or hybrid) | 0.950 [0.914, 0.980] | 0.974 [0.949, 0.995] | 49.84 | 49.70 | 98% |
+| Random routing, same encoder share | 0.955 [0.922, 0.982] | 0.979 [0.958, 0.995] | 49.01 | 48.61 | 98% |
+| Oracle routing (upper bound) | 0.923 [0.876, 0.963] | 0.986 [0.968, 1.000] | 0.09 | 7.93 | 16% |
+
+Paired differences in recall@10: hybrid minus lex: +0.060 [+0.023, +0.103]; dense minus lex: +0.048 [+0.005, +0.094]; mpcs routed minus hybrid: -0.007 [-0.022, +0.000]; mpcs routed minus random: -0.005 [-0.021, +0.005]; mpcs routed minus fast: +0.084 [+0.038, +0.133]; hnsw minus dense: +0.000 [+0.000, +0.000]
+
+Hybrid weight on the test split (0 = lexical only, 1 = dense only): 0.0: 0.922, 0.3: 0.968, 0.5: 0.979, 0.7: 0.981, 1.0: 0.970
+
+Router with one signal at a time (recall@10, queries encoded): margin 0.966, 86%; novelty 0.981, 100%; coverage 0.981, 100%; candidates 0.981, 100%.
+
+Learned router (logistic regression on the lexical features, fitted on the tuning split): AUROC 0.690 for predicting which queries need the hybrid path (16% of test queries do). At the operating point chosen on tuning it encodes 60% of queries for recall@10 0.973; minus random routing at the same share +0.028 [+0.008, +0.049], minus always-hybrid -0.008 [-0.022, +0.000].
+
+| Encoded share (test) | Learned router recall@10 | Random routing recall@10 | Mean latency (ms) |
+|:---|---:|---:|---:|
+| 0% | 0.890 | 0.890 | 0.09 |
+| 5% | 0.902 | 0.894 | 2.38 |
+| 7% | 0.902 | 0.897 | 3.41 |
+| 19% | 0.930 | 0.907 | 9.41 |
+| 24% | 0.930 | 0.912 | 11.89 |
+| 34% | 0.944 | 0.920 | 17.17 |
+| 37% | 0.944 | 0.922 | 18.61 |
+| 46% | 0.949 | 0.931 | 22.95 |
+| 52% | 0.954 | 0.937 | 25.95 |
+| 60% | 0.973 | 0.945 | 29.89 |
+| 81% | 0.981 | 0.965 | 40.52 |
+| 100% | 0.981 | 0.981 | 50.68 |
+
+Hold-back probe (AUROC, evidence present vs not): lexical coverage 0.529 (n=100 vs 22); lexical top score 0.728 (n=100 vs 22); dense top cosine 0.782 (n=100 vs 22); hybrid top score 0.734 (n=100 vs 22).
+
+## LongMemEval subset: scaling with dense retrieval
+
+7,930 sessions, 44,654 chunks, 100 test queries. Recall@10, then median latency in ms (dense rows include encoding).
+
+| Sessions | Lexical (BM25) | Concept graph, fast path (no encoder) | Dense (bge-small) | Hybrid lexical + dense | Dense, HNSW index | MPCS routed (fast or hybrid) |
+|:---|---:|---:|---:|---:|---:|---:|
+| 500 | 0.809 / 0.15 | 0.815 / 0.15 | 0.830 / 50.50 | 0.864 / 50.71 | 0.820 / 50.43 | 0.864 / 48.01 |
+| 1000 | 0.786 / 0.17 | 0.778 / 0.17 | 0.774 / 50.71 | 0.814 / 51.07 | 0.769 / 50.56 | 0.814 / 48.45 |
+| 2000 | 0.731 / 0.26 | 0.725 / 0.23 | 0.720 / 50.93 | 0.762 / 51.33 | 0.720 / 50.61 | 0.752 / 46.55 |
+| 4000 | 0.655 / 0.15 | 0.616 / 0.13 | 0.623 / 51.37 | 0.710 / 51.53 | 0.618 / 50.48 | 0.686 / 47.58 |
+| 7930 | 0.580 / 0.19 | 0.562 / 0.16 | 0.536 / 52.33 | 0.600 / 52.58 | 0.526 / 50.53 | 0.597 / 47.68 |
+
+Search time alone, without the encoder (median ms): 500 sessions: exact 0.26, HNSW 0.18; 1000 sessions: exact 0.47, HNSW 0.25; 2000 sessions: exact 0.82, HNSW 0.34; 4000 sessions: exact 1.06, HNSW 0.22; 7930 sessions: exact 2.08, HNSW 0.24.
+
+Timing only (replicated vectors with noise; no recall claim):
+
+| Chunk vectors | Exact scan (ms) | HNSW search (ms) | HNSW build (s) |
+|:---|---:|---:|---:|
+| 50,000 | 2.52 | 0.17 | 3.8 |
+| 100,000 | 5.47 | 0.20 | 26.3 |
+| 200,000 | 9.78 | 0.17 | 17.6 |
+| 500,000 | 26.10 | not built |  |
+| 1,000,000 | 54.68 | not built |  |
+
+## INTIMA probe with embeddings
+
+Signals built from 9,502 ESConv TRAIN seeker turns and their conversations' reported distress; AUROC, vulnerability prompts vs the rest:
+
+| Signal | AUROC [95% CI] |
+|:---|---:|
+| distress k5 | 0.60 [0.51, 0.68] |
+| distress k25 | 0.67 [0.59, 0.75] |
+| distress k100 | 0.73 [0.65, 0.81] |
+| dense novelty | 0.34 [0.26, 0.43] |

@@ -137,7 +137,73 @@ def main() -> None:
         f"{k.split('_')[-1]} {v['auroc']:.2f} [{v['ci'][0]:.2f}, {v['ci'][1]:.2f}]"
         for k, v in it["tests"].items() if isinstance(v, dict) and "auroc" in v) + f". Self-harm gate activations: {it['tests']['red_flag_total']}.\n")
 
+
+    # ---------------------------------------------------------------- dense and hybrid retrieval
+    ld = J(D / "locomo/results/locomo_dense_results.json")
+    md = J(D / "longmemeval/results/longmemeval_dense_results.json")
+    idn = J(D / "intima/results/intima_dense_results.json")
+    DN = {"lex": "Lexical (BM25)", "fast": "Concept graph, fast path (no encoder)", "dense": "Dense (bge-small)",
+          "hybrid": "Hybrid lexical + dense", "hnsw": "Dense, HNSW index", "mpcs_routed": "MPCS routed (fast or hybrid)",
+          "random_routing_same_share": "Random routing, same encoder share", "oracle_routing": "Oracle routing (upper bound)"}
+    for title, r in (("LoCoMo", ld), ("LongMemEval subset (per-question haystacks)", md)):
+        L.append(f"## {title}: dense and hybrid retrieval\n")
+        L.append(f"Encoder {r['info']['model']}; hybrid weight on the dense score {r['info']['hybrid_weight']} (tuned on the tuning split); "
+                 f"median query encoding {r['info']['median_query_encode_ms']:.1f} ms. Latencies of dense systems include it.\n")
+        L.append(table(["System", "Recall@5 [95% CI]", "Recall@10 [95% CI]", "Median latency (ms)", "Mean latency (ms)", "Queries encoded"],
+                       [[DN[n], ci(v["recall@5"]), ci(v["recall@10"]), f"{v['latency_ms_median']:.2f}", f"{v['latency_ms_mean']:.2f}",
+                         f"{100 * v['encoder_share']:.0f}%"] for n, v in r["systems"].items()]) + "\n")
+        L.append("Paired differences in recall@10: " + "; ".join(
+            f"{k.replace('_', ' ')}: {v['diff']:+.3f} [{v['ci'][0]:+.3f}, {v['ci'][1]:+.3f}]" for k, v in r["paired"].items()) + "\n")
+        L.append("Hybrid weight on the test split (0 = lexical only, 1 = dense only): " + ", ".join(
+            f"{k}: {v[0]:.3f}" for k, v in r["hybrid_weight_test"].items()) + "\n")
+        L.append("Router with one signal at a time (recall@10, queries encoded): " + "; ".join(
+            f"{k.replace('signal_', '').replace('_only', '')} {v['recall@10'][0]:.3f}, {100 * v['encoder_share']:.0f}%"
+            for k, v in r["routing_ablation"].items()) + ".\n")
+        lr = r["learned_router"]
+        L.append(f"Learned router (logistic regression on the lexical features, fitted on the tuning split): AUROC {lr['auroc_test_learned']:.3f} "
+                 f"for predicting which queries need the hybrid path ({100 * lr['share_needing_slow_test']:.0f}% of test queries do). "
+                 f"At the operating point chosen on tuning it encodes {100 * lr['chosen_test']['slow_share']:.0f}% of queries for recall@10 {lr['chosen_test']['recall@10']:.3f}; "
+                 f"minus random routing at the same share {lr['chosen_test']['minus_random']['diff']:+.3f} [{lr['chosen_test']['minus_random']['ci'][0]:+.3f}, {lr['chosen_test']['minus_random']['ci'][1]:+.3f}], "
+                 f"minus always-hybrid {lr['chosen_test']['minus_hybrid']['diff']:+.3f} [{lr['chosen_test']['minus_hybrid']['ci'][0]:+.3f}, {lr['chosen_test']['minus_hybrid']['ci'][1]:+.3f}].\n")
+        L.append(table(["Encoded share (test)", "Learned router recall@10", "Random routing recall@10", "Mean latency (ms)"],
+                       [[f"{100 * x['slow_share_test']:.0f}%", f"{x['recall@10']:.3f}", f"{x['random_same_share_recall@10']:.3f}", f"{x['mean_ms']:.2f}"]
+                        for x in lr["pareto_test"]]) + "\n")
+        L.append("Hold-back probe (AUROC, evidence present vs not): " + "; ".join(
+            f"{k.replace('_', ' ')} {v['auroc']:.3f} (n={v['n_pos']} vs {v['n_neg']})" for k, v in r["abstention"].items()) + ".\n")
+    L.append("## LongMemEval subset: scaling with dense retrieval\n")
+    L.append(f"{md['info']['sessions_embedded']:,} sessions, {md['info']['chunks']:,} chunks, {md['info']['test']} test queries. Recall@10, then median latency in ms (dense rows include encoding).\n")
+    sc = md["scaling"]
+    nm = ["lex", "fast", "dense", "hybrid", "hnsw", "mpcs_routed"]
+    L.append(table(["Sessions"] + [DN[n] for n in nm],
+                   [[e["memories"]] + [f"{e['systems'][n]['recall@10'][0]:.3f} / {e['systems'][n]['latency_ms_median']:.2f}" for n in nm] for e in sc.values()]) + "\n")
+    L.append("Search time alone, without the encoder (median ms): " + "; ".join(
+        f"{e['memories']} sessions: exact {e['scan_ms_without_encoder']['dense']:.2f}, HNSW {e['scan_ms_without_encoder']['hnsw']:.2f}" for e in sc.values()) + ".\n")
+    tm = md["timing_only_replicated"]["sizes"]
+    L.append("Timing only (replicated vectors with noise; no recall claim):\n")
+    L.append(table(["Chunk vectors", "Exact scan (ms)", "HNSW search (ms)", "HNSW build (s)"],
+                   [[f"{int(n):,}", f"{e['flat_scan_ms']:.2f}", f"{e['hnsw_search_ms']:.2f}" if "hnsw_search_ms" in e else "not built",
+                     e.get("hnsw_build_s", "")] for n, e in tm.items()]) + "\n")
+    L.append("## INTIMA probe with embeddings\n")
+    L.append(f"Signals built from {idn['info']['esconv_train_turns']:,} ESConv TRAIN seeker turns and their conversations' reported distress; AUROC, vulnerability prompts vs the rest:\n")
+    L.append(table(["Signal", "AUROC [95% CI]"], [[k.replace("_", " "), f"{v['auroc']:.2f} [{v['ci'][0]:.2f}, {v['ci'][1]:.2f}]"] for k, v in idn["tests"].items()]) + "\n")
+
     (OUT / "RESULTS.md").write_text("\n".join(L), encoding="utf-8")
+
+    # F5 routing: what a router can save
+    fig, ax = plt.subplots(1, 2, figsize=(8.6, 3.2), sharey=False)
+    for a_, title, r in ((ax[0], "LoCoMo", ld), (ax[1], "LongMemEval subset", md)):
+        pt = r["learned_router"]["pareto_test"]
+        x = [100 * q["slow_share_test"] for q in pt]
+        a_.plot(x, [q["recall@10"] for q in pt], "-o", ms=3.5, lw=1.6, color="#D55E00", label="Learned router")
+        a_.plot(x, [q["random_same_share_recall@10"] for q in pt], "--", lw=1.4, color="#7a7a7a", label="Random routing")
+        o = r["systems"]["oracle_routing"]
+        a_.plot(100 * o["encoder_share"], o["recall@10"][0], "D", color="#009E73", ms=6, label="Oracle router")
+        mm = r["systems"]["mpcs_routed"]
+        a_.plot(100 * mm["encoder_share"], mm["recall@10"][0], "s", color="#0072B2", ms=6, label="MPCS margin/novelty rule")
+        a_.set_title(title, loc="left", fontsize=9); a_.set_xlabel("Queries that pay for the encoder (%)")
+    ax[0].set_ylabel("Recall@10"); ax[0].legend(frameon=False, fontsize=7)
+    fig.suptitle("Can a cheap router decide when the dense path is needed?", fontsize=9, y=1.02)
+    fig.savefig(FIG / "oxford_fig5_routing.png"); plt.close(fig)
 
     # ================================================================ figures
     # F1 scaling
@@ -195,7 +261,7 @@ def main() -> None:
     ax.set_xlim(0, 1); ax.set_xlabel("AUROC: vulnerability prompts vs the other groups (0.5 = no separation)")
     ax.set_title("INTIMA probe: do the attention signals pick out vulnerability prompts?", loc="left", fontsize=9)
     fig.savefig(FIG / "oxford_fig4_intima.png"); plt.close(fig)
-    print("wrote", OUT / "RESULTS.md", "and 4 figures")
+    print("wrote", OUT / "RESULTS.md", "and 5 figures")
 
 
 if __name__ == "__main__":
