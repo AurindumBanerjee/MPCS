@@ -6,21 +6,21 @@
 
 | System | Recall@5 [95% CI] | Recall@10 [95% CI] | MRR [95% CI] | Median latency (ms) | Fast-path share |
 |:---|---:|---:|---:|---:|---:|
-| Exact lexical (BM25) | 0.503 [0.476, 0.530] | 0.575 [0.548, 0.603] | 0.425 [0.401, 0.451] | 0.039 | 0% |
-| Concept graph, fast path | 0.468 [0.440, 0.495] | 0.539 [0.512, 0.567] | 0.391 [0.366, 0.414] | 0.047 | 100% |
-| Concept graph, slow path | 0.495 [0.467, 0.523] | 0.569 [0.541, 0.596] | 0.420 [0.396, 0.445] | 0.069 | 0% |
-| MPCS routed | 0.495 [0.467, 0.522] | 0.568 [0.541, 0.595] | 0.421 [0.396, 0.446] | 0.113 | 5% |
+| Exact lexical (BM25) | 0.503 [0.476, 0.530] | 0.575 [0.548, 0.603] | 0.425 [0.401, 0.451] | 0.139 | 0% |
+| Concept graph, fast path | 0.468 [0.440, 0.495] | 0.539 [0.512, 0.567] | 0.391 [0.366, 0.414] | 0.155 | 100% |
+| Concept graph, slow path | 0.495 [0.467, 0.523] | 0.569 [0.541, 0.596] | 0.420 [0.396, 0.445] | 0.274 | 0% |
+| MPCS routed | 0.495 [0.467, 0.522] | 0.568 [0.541, 0.595] | 0.421 [0.396, 0.446] | 0.375 | 5% |
 
 Ablations of the routed system (fixed tuned parameters):
 
 | System | Recall@5 [95% CI] | Recall@10 [95% CI] | MRR [95% CI] | Median latency (ms) | Fast-path share |
 |:---|---:|---:|---:|---:|---:|
-| mpcs_no_kg_expansion | 0.500 [0.473, 0.529] | 0.565 [0.538, 0.592] | 0.422 [0.397, 0.447] | 0.119 | 5% |
-| mpcs_no_routing | 0.495 [0.467, 0.523] | 0.569 [0.541, 0.596] | 0.420 [0.396, 0.445] | 0.113 | 0% |
-| mpcs_no_recency | 0.500 [0.472, 0.527] | 0.569 [0.542, 0.596] | 0.421 [0.397, 0.447] | 0.100 | 5% |
-| mpcs_no_vad | 0.495 [0.467, 0.522] | 0.568 [0.541, 0.595] | 0.421 [0.396, 0.446] | 0.119 | 5% |
-| mpcs_plus_recency_0.2 | 0.488 [0.461, 0.517] | 0.561 [0.534, 0.588] | 0.415 [0.391, 0.440] | 0.115 | 5% |
-| mpcs_plus_vad_0.2 | 0.496 [0.468, 0.523] | 0.571 [0.544, 0.599] | 0.422 [0.397, 0.447] | 0.137 | 5% |
+| mpcs_no_kg_expansion | 0.500 [0.473, 0.529] | 0.565 [0.538, 0.592] | 0.422 [0.397, 0.447] | 0.359 | 5% |
+| mpcs_no_routing | 0.495 [0.467, 0.523] | 0.569 [0.541, 0.596] | 0.420 [0.396, 0.445] | 0.393 | 0% |
+| mpcs_no_recency | 0.500 [0.472, 0.527] | 0.569 [0.542, 0.596] | 0.422 [0.397, 0.447] | 0.328 | 5% |
+| mpcs_no_vad | 0.495 [0.467, 0.522] | 0.568 [0.541, 0.595] | 0.421 [0.396, 0.446] | 0.307 | 5% |
+| mpcs_plus_recency_0.2 | 0.488 [0.461, 0.517] | 0.561 [0.534, 0.588] | 0.415 [0.391, 0.440] | 0.447 | 5% |
+| mpcs_plus_vad_0.2 | 0.496 [0.468, 0.523] | 0.571 [0.544, 0.599] | 0.422 [0.397, 0.447] | 0.458 | 5% |
 
 Paired differences in recall@10 (mean over questions, bootstrap CI): mpcs vs bm25 recall@10: -0.007 [-0.017, +0.004]; mpcs vs deliberate recall@10: -0.001 [-0.003, +0.000]; kg deliberate vs bm25 recall@10: -0.006 [-0.016, +0.005]
 
@@ -42,21 +42,21 @@ A. Per-question haystacks:
 
 | System | Recall@5 [95% CI] | Recall@10 [95% CI] | MRR [95% CI] | Median latency (ms) | Fast-path share |
 |:---|---:|---:|---:|---:|---:|
-| Exact lexical (BM25) | 0.927 [0.906, 0.947] | 0.955 [0.938, 0.970] | 0.925 [0.902, 0.946] | 0.104 | 0% |
-| Concept graph, fast path | 0.892 [0.866, 0.918] | 0.909 [0.885, 0.931] | 0.894 [0.867, 0.920] | 0.140 | 100% |
-| Concept graph, slow path | 0.927 [0.906, 0.947] | 0.955 [0.938, 0.970] | 0.925 [0.902, 0.946] | 0.108 | 0% |
-| MPCS routed | 0.927 [0.905, 0.947] | 0.955 [0.938, 0.970] | 0.925 [0.902, 0.946] | 0.297 | 1% |
+| Exact lexical (BM25) | 0.927 [0.906, 0.947] | 0.955 [0.938, 0.970] | 0.925 [0.902, 0.946] | 0.266 | 0% |
+| Concept graph, fast path | 0.892 [0.866, 0.918] | 0.909 [0.885, 0.931] | 0.896 [0.869, 0.922] | 0.342 | 100% |
+| Concept graph, slow path | 0.927 [0.906, 0.947] | 0.955 [0.938, 0.970] | 0.925 [0.902, 0.946] | 0.320 | 0% |
+| MPCS routed | 0.927 [0.905, 0.947] | 0.955 [0.938, 0.970] | 0.925 [0.902, 0.946] | 0.602 | 1% |
 
 Ablations of the routed system:
 
 | System | Recall@5 [95% CI] | Recall@10 [95% CI] | MRR [95% CI] | Median latency (ms) | Fast-path share |
 |:---|---:|---:|---:|---:|---:|
-| mpcs_no_kg_expansion | 0.927 [0.905, 0.947] | 0.955 [0.938, 0.970] | 0.925 [0.902, 0.946] | 0.209 | 1% |
-| mpcs_no_routing | 0.927 [0.906, 0.947] | 0.955 [0.938, 0.970] | 0.925 [0.902, 0.946] | 0.252 | 0% |
-| mpcs_no_recency | 0.927 [0.905, 0.947] | 0.955 [0.938, 0.970] | 0.925 [0.902, 0.946] | 0.221 | 1% |
-| mpcs_no_vad | 0.927 [0.905, 0.947] | 0.955 [0.938, 0.970] | 0.925 [0.902, 0.946] | 0.227 | 1% |
-| mpcs_plus_recency_0.2 | 0.931 [0.910, 0.951] | 0.957 [0.939, 0.972] | 0.923 [0.900, 0.945] | 0.221 | 1% |
-| mpcs_plus_vad_0.2 | 0.925 [0.903, 0.945] | 0.956 [0.939, 0.971] | 0.925 [0.902, 0.947] | 0.424 | 1% |
+| mpcs_no_kg_expansion | 0.927 [0.905, 0.947] | 0.955 [0.938, 0.970] | 0.925 [0.902, 0.946] | 0.573 | 1% |
+| mpcs_no_routing | 0.927 [0.906, 0.947] | 0.955 [0.938, 0.970] | 0.925 [0.902, 0.946] | 0.446 | 0% |
+| mpcs_no_recency | 0.927 [0.905, 0.947] | 0.955 [0.938, 0.970] | 0.925 [0.902, 0.946] | 0.362 | 1% |
+| mpcs_no_vad | 0.927 [0.905, 0.947] | 0.955 [0.938, 0.970] | 0.925 [0.902, 0.946] | 0.585 | 1% |
+| mpcs_plus_recency_0.2 | 0.931 [0.910, 0.951] | 0.957 [0.939, 0.972] | 0.923 [0.900, 0.945] | 0.615 | 1% |
+| mpcs_plus_vad_0.2 | 0.925 [0.903, 0.945] | 0.956 [0.939, 0.971] | 0.925 [0.902, 0.947] | 0.571 | 1% |
 
 Paired differences in recall@10: mpcs vs bm25: +0.000 [+0.000, +0.000]; mpcs vs deliberate: +0.000 [+0.000, +0.000]; deliberate vs bm25: +0.000 [+0.000, +0.000]
 
@@ -66,11 +66,11 @@ B. Scaling (one pooled memory, 150 queries; median query latency in ms, recall@1
 
 | Memories | Exact lexical (BM25) | Concept graph, fast path | Concept graph, slow path | MPCS routed | MPCS routed, margin re-tuned per size | Index build (s) | Concept graph build (s) |
 |:---|---:|---:|---:|---:|---:|---:|---:|
-| 1000 | 0.15 (0.737) | 0.09 (0.706) | 0.19 (0.737) | 0.20 (0.737) | 0.20 (0.737) | 0.58 | 0.8 |
-| 2000 | 0.25 (0.681) | 0.12 (0.654) | 0.13 (0.681) | 0.23 (0.681) | 0.35 (0.681) | 1.09 | 1.43 |
-| 5000 | 0.17 (0.587) | 0.17 (0.556) | 0.14 (0.587) | 0.45 (0.587) | 0.27 (0.587) | 1.98 | 4.11 |
-| 10000 | 0.40 (0.536) | 0.29 (0.481) | 0.38 (0.536) | 0.78 (0.539) | 0.85 (0.539) | 3.92 | 15.49 |
-| 19195 | 0.66 (0.455) | 0.43 (0.406) | 0.66 (0.455) | 1.04 (0.455) | 1.21 (0.455) | 12.21 | 29.41 |
+| 1000 | 0.23 (0.737) | 0.23 (0.706) | 0.26 (0.737) | 0.49 (0.737) | 0.50 (0.737) | 1.53 | 1.87 |
+| 2000 | 0.21 (0.681) | 0.31 (0.654) | 0.36 (0.681) | 0.61 (0.681) | 0.40 (0.681) | 2.6 | 3.3 |
+| 5000 | 0.41 (0.587) | 0.39 (0.556) | 0.50 (0.587) | 0.93 (0.587) | 0.65 (0.587) | 4.29 | 8.67 |
+| 10000 | 0.48 (0.536) | 0.28 (0.481) | 0.54 (0.536) | 0.91 (0.539) | 0.62 (0.539) | 7.64 | 17.09 |
+| 19195 | 0.48 (0.455) | 0.38 (0.406) | 0.76 (0.455) | 1.50 (0.455) | 1.23 (0.455) | 13.0 | 33.95 |
 
 ## HRI CUES (25 older adults with a companion robot; enjoyment 1-5 per exchange, 3 annotators)
 
@@ -124,37 +124,37 @@ Encoder BAAI/bge-small-en-v1.5; hybrid weight on the dense score 0.7 (tuned on t
 
 | System | Recall@5 [95% CI] | Recall@10 [95% CI] | Median latency (ms) | Mean latency (ms) | Queries encoded |
 |:---|---:|---:|---:|---:|---:|
-| Lexical (BM25) | 0.503 [0.476, 0.530] | 0.575 [0.548, 0.603] | 0.06 | 0.06 | 0% |
-| Concept graph, fast path (no encoder) | 0.468 [0.440, 0.495] | 0.539 [0.512, 0.567] | 0.06 | 0.06 | 0% |
-| Dense (bge-small) | 0.483 [0.457, 0.510] | 0.594 [0.569, 0.622] | 24.14 | 32.91 | 100% |
-| Hybrid lexical + dense | 0.576 [0.550, 0.604] | 0.657 [0.631, 0.684] | 24.21 | 32.99 | 100% |
-| Dense, HNSW index | 0.483 [0.456, 0.510] | 0.592 [0.566, 0.619] | 24.16 | 32.92 | 100% |
-| MPCS routed (fast or hybrid) | 0.566 [0.540, 0.594] | 0.646 [0.620, 0.674] | 23.42 | 29.55 | 90% |
-| Random routing, same encoder share | 0.566 [0.541, 0.594] | 0.647 [0.622, 0.674] | 23.54 | 30.34 | 90% |
-| Oracle routing (upper bound) | 0.531 [0.504, 0.559] | 0.667 [0.642, 0.693] | 0.06 | 5.49 | 17% |
+| Lexical (BM25) | 0.503 [0.476, 0.530] | 0.575 [0.548, 0.603] | 0.14 | 0.17 | 0% |
+| Concept graph, fast path (no encoder) | 0.468 [0.440, 0.495] | 0.539 [0.512, 0.567] | 0.14 | 0.16 | 0% |
+| Dense (bge-small) | 0.483 [0.457, 0.510] | 0.594 [0.569, 0.622] | 24.21 | 32.97 | 100% |
+| Hybrid lexical + dense | 0.576 [0.550, 0.604] | 0.657 [0.631, 0.684] | 24.46 | 33.20 | 100% |
+| Dense, HNSW index | 0.483 [0.456, 0.510] | 0.593 [0.567, 0.620] | 24.31 | 32.99 | 100% |
+| MPCS routed (fast or hybrid) | 0.566 [0.540, 0.594] | 0.646 [0.620, 0.674] | 23.72 | 29.86 | 91% |
+| Random routing, same encoder share | 0.567 [0.541, 0.594] | 0.647 [0.622, 0.674] | 23.77 | 30.63 | 91% |
+| Oracle routing (upper bound) | 0.531 [0.504, 0.559] | 0.667 [0.642, 0.693] | 0.16 | 5.63 | 17% |
 
-Paired differences in recall@10: hybrid minus lex: +0.082 [+0.065, +0.100]; dense minus lex: +0.020 [-0.009, +0.048]; mpcs routed minus hybrid: -0.011 [-0.017, -0.005]; mpcs routed minus random: -0.001 [-0.007, +0.005]; mpcs routed minus fast: +0.107 [+0.089, +0.126]; hnsw minus dense: -0.003 [-0.007, +0.001]
+Paired differences in recall@10: hybrid minus lex: +0.082 [+0.065, +0.100]; dense minus lex: +0.020 [-0.009, +0.048]; mpcs routed minus hybrid: -0.011 [-0.017, -0.005]; mpcs routed minus random: -0.001 [-0.007, +0.004]; mpcs routed minus fast: +0.107 [+0.089, +0.126]; hnsw minus dense: -0.002 [-0.005, +0.002]
 
 Hybrid weight on the test split (0 = lexical only, 1 = dense only): 0.0: 0.575, 0.3: 0.611, 0.5: 0.630, 0.7: 0.657, 1.0: 0.594
 
 Router with one signal at a time (recall@10, queries encoded): margin 0.643, 90%; novelty 0.657, 100%; coverage 0.630, 76%; candidates 0.651, 96%.
 
-Learned router (logistic regression on the lexical features, fitted on the tuning split): AUROC 0.554 for predicting which queries need the hybrid path (17% of test queries do). At the operating point chosen on tuning it encodes 86% of queries for recall@10 0.646; minus random routing at the same share +0.006 [-0.000, +0.012], minus always-hybrid -0.010 [-0.017, -0.004].
+Learned router (logistic regression on the lexical features, fitted on the tuning split): AUROC 0.554 for predicting which queries need the hybrid path (17% of test queries do). At the operating point chosen on tuning it encodes 87% of queries for recall@10 0.646; minus random routing at the same share +0.004 [-0.002, +0.010], minus always-hybrid -0.011 [-0.018, -0.005].
 
 | Encoded share (test) | Learned router recall@10 | Random routing recall@10 | Mean latency (ms) |
 |:---|---:|---:|---:|
-| 0% | 0.539 | 0.539 | 0.06 |
-| 6% | 0.549 | 0.548 | 2.08 |
-| 13% | 0.553 | 0.555 | 4.47 |
-| 22% | 0.566 | 0.566 | 7.49 |
-| 29% | 0.574 | 0.574 | 9.86 |
-| 38% | 0.583 | 0.585 | 12.75 |
-| 46% | 0.595 | 0.595 | 15.24 |
-| 55% | 0.608 | 0.604 | 18.13 |
-| 65% | 0.622 | 0.616 | 21.56 |
-| 75% | 0.631 | 0.625 | 24.76 |
-| 86% | 0.646 | 0.640 | 28.46 |
-| 100% | 0.657 | 0.657 | 33.05 |
+| 0% | 0.539 | 0.539 | 0.16 |
+| 6% | 0.549 | 0.548 | 2.21 |
+| 13% | 0.553 | 0.555 | 4.54 |
+| 23% | 0.568 | 0.567 | 7.77 |
+| 29% | 0.574 | 0.574 | 10.07 |
+| 38% | 0.583 | 0.585 | 12.92 |
+| 46% | 0.595 | 0.595 | 15.46 |
+| 55% | 0.607 | 0.604 | 18.29 |
+| 65% | 0.622 | 0.616 | 21.83 |
+| 74% | 0.631 | 0.625 | 24.82 |
+| 87% | 0.646 | 0.641 | 28.88 |
+| 100% | 0.657 | 0.657 | 33.36 |
 
 Hold-back probe (AUROC, evidence present vs not): lexical coverage 0.492 (n=1107 vs 325); lexical top score 0.429 (n=1107 vs 325); dense top cosine 0.541 (n=1107 vs 325); hybrid top score 0.455 (n=1107 vs 325).
 
@@ -164,39 +164,39 @@ Encoder BAAI/bge-small-en-v1.5; hybrid weight on the dense score 0.7 (tuned on t
 
 | System | Recall@5 [95% CI] | Recall@10 [95% CI] | Median latency (ms) | Mean latency (ms) | Queries encoded |
 |:---|---:|---:|---:|---:|---:|
-| Lexical (BM25) | 0.880 [0.823, 0.932] | 0.922 [0.877, 0.963] | 0.09 | 0.10 | 0% |
-| Concept graph, fast path (no encoder) | 0.848 [0.791, 0.904] | 0.890 [0.839, 0.936] | 0.09 | 0.09 | 0% |
-| Dense (bge-small) | 0.938 [0.896, 0.975] | 0.970 [0.942, 0.993] | 50.28 | 50.52 | 100% |
-| Hybrid lexical + dense | 0.958 [0.924, 0.984] | 0.981 [0.961, 0.998] | 50.37 | 50.59 | 100% |
-| Dense, HNSW index | 0.938 [0.896, 0.975] | 0.970 [0.942, 0.993] | 50.32 | 50.56 | 100% |
-| MPCS routed (fast or hybrid) | 0.950 [0.914, 0.980] | 0.974 [0.949, 0.995] | 49.84 | 49.70 | 98% |
-| Random routing, same encoder share | 0.955 [0.922, 0.982] | 0.979 [0.958, 0.995] | 49.01 | 48.61 | 98% |
-| Oracle routing (upper bound) | 0.923 [0.876, 0.963] | 0.986 [0.968, 1.000] | 0.09 | 7.93 | 16% |
+| Lexical (BM25) | 0.880 [0.823, 0.932] | 0.922 [0.877, 0.963] | 0.18 | 0.21 | 0% |
+| Concept graph, fast path (no encoder) | 0.843 [0.786, 0.899] | 0.890 [0.839, 0.936] | 0.18 | 0.18 | 0% |
+| Dense (bge-small) | 0.938 [0.896, 0.975] | 0.970 [0.942, 0.993] | 50.33 | 50.56 | 100% |
+| Hybrid lexical + dense | 0.958 [0.924, 0.984] | 0.981 [0.961, 0.998] | 50.56 | 50.77 | 100% |
+| Dense, HNSW index | 0.938 [0.896, 0.975] | 0.973 [0.945, 0.995] | 50.39 | 50.62 | 100% |
+| MPCS routed (fast or hybrid) | 0.950 [0.914, 0.980] | 0.974 [0.949, 0.995] | 50.12 | 49.96 | 98% |
+| Random routing, same encoder share | 0.955 [0.922, 0.982] | 0.979 [0.958, 0.995] | 49.24 | 48.86 | 98% |
+| Oracle routing (upper bound) | 0.918 [0.873, 0.958] | 0.986 [0.968, 1.000] | 0.19 | 8.04 | 16% |
 
-Paired differences in recall@10: hybrid minus lex: +0.060 [+0.023, +0.103]; dense minus lex: +0.048 [+0.005, +0.094]; mpcs routed minus hybrid: -0.007 [-0.022, +0.000]; mpcs routed minus random: -0.005 [-0.021, +0.005]; mpcs routed minus fast: +0.084 [+0.038, +0.133]; hnsw minus dense: +0.000 [+0.000, +0.000]
+Paired differences in recall@10: hybrid minus lex: +0.060 [+0.023, +0.103]; dense minus lex: +0.048 [+0.005, +0.094]; mpcs routed minus hybrid: -0.007 [-0.022, +0.000]; mpcs routed minus random: -0.005 [-0.021, +0.005]; mpcs routed minus fast: +0.084 [+0.038, +0.133]; hnsw minus dense: +0.003 [+0.000, +0.010]
 
 Hybrid weight on the test split (0 = lexical only, 1 = dense only): 0.0: 0.922, 0.3: 0.968, 0.5: 0.979, 0.7: 0.981, 1.0: 0.970
 
-Router with one signal at a time (recall@10, queries encoded): margin 0.966, 86%; novelty 0.981, 100%; coverage 0.981, 100%; candidates 0.981, 100%.
+Router with one signal at a time (recall@10, queries encoded): margin 0.966, 85%; novelty 0.981, 100%; coverage 0.981, 100%; candidates 0.981, 100%.
 
-Learned router (logistic regression on the lexical features, fitted on the tuning split): AUROC 0.690 for predicting which queries need the hybrid path (16% of test queries do). At the operating point chosen on tuning it encodes 60% of queries for recall@10 0.973; minus random routing at the same share +0.028 [+0.008, +0.049], minus always-hybrid -0.008 [-0.022, +0.000].
+Learned router (logistic regression on the lexical features, fitted on the tuning split): AUROC 0.680 for predicting which queries need the hybrid path (16% of test queries do). At the operating point chosen on tuning it encodes 61% of queries for recall@10 0.963; minus random routing at the same share +0.017 [-0.006, +0.040], minus always-hybrid -0.018 [-0.045, +0.000].
 
 | Encoded share (test) | Learned router recall@10 | Random routing recall@10 | Mean latency (ms) |
 |:---|---:|---:|---:|
-| 0% | 0.890 | 0.890 | 0.09 |
-| 5% | 0.902 | 0.894 | 2.38 |
-| 7% | 0.902 | 0.897 | 3.41 |
-| 19% | 0.930 | 0.907 | 9.41 |
-| 24% | 0.930 | 0.912 | 11.89 |
-| 34% | 0.944 | 0.920 | 17.17 |
-| 37% | 0.944 | 0.922 | 18.61 |
-| 46% | 0.949 | 0.931 | 22.95 |
-| 52% | 0.954 | 0.937 | 25.95 |
-| 60% | 0.973 | 0.945 | 29.89 |
-| 81% | 0.981 | 0.965 | 40.52 |
-| 100% | 0.981 | 0.981 | 50.68 |
+| 0% | 0.890 | 0.890 | 0.18 |
+| 5% | 0.902 | 0.894 | 2.48 |
+| 7% | 0.902 | 0.897 | 3.51 |
+| 19% | 0.930 | 0.907 | 9.53 |
+| 25% | 0.930 | 0.913 | 12.53 |
+| 36% | 0.944 | 0.921 | 18.21 |
+| 39% | 0.944 | 0.925 | 19.74 |
+| 49% | 0.949 | 0.933 | 24.59 |
+| 53% | 0.954 | 0.938 | 26.58 |
+| 61% | 0.963 | 0.947 | 30.50 |
+| 80% | 0.981 | 0.964 | 40.24 |
+| 100% | 0.981 | 0.981 | 50.94 |
 
-Hold-back probe (AUROC, evidence present vs not): lexical coverage 0.529 (n=100 vs 22); lexical top score 0.728 (n=100 vs 22); dense top cosine 0.782 (n=100 vs 22); hybrid top score 0.734 (n=100 vs 22).
+Hold-back probe (AUROC, evidence present vs not): lexical coverage 0.527 (n=100 vs 22); lexical top score 0.728 (n=100 vs 22); dense top cosine 0.782 (n=100 vs 22); hybrid top score 0.734 (n=100 vs 22).
 
 ## LongMemEval subset: scaling with dense retrieval
 
@@ -204,23 +204,23 @@ Hold-back probe (AUROC, evidence present vs not): lexical coverage 0.529 (n=100 
 
 | Sessions | Lexical (BM25) | Concept graph, fast path (no encoder) | Dense (bge-small) | Hybrid lexical + dense | Dense, HNSW index | MPCS routed (fast or hybrid) |
 |:---|---:|---:|---:|---:|---:|---:|
-| 500 | 0.809 / 0.15 | 0.815 / 0.15 | 0.830 / 50.50 | 0.864 / 50.71 | 0.820 / 50.43 | 0.864 / 48.01 |
-| 1000 | 0.786 / 0.17 | 0.778 / 0.17 | 0.774 / 50.71 | 0.814 / 51.07 | 0.769 / 50.56 | 0.814 / 48.45 |
-| 2000 | 0.731 / 0.26 | 0.725 / 0.23 | 0.720 / 50.93 | 0.762 / 51.33 | 0.720 / 50.61 | 0.752 / 46.55 |
-| 4000 | 0.655 / 0.15 | 0.616 / 0.13 | 0.623 / 51.37 | 0.710 / 51.53 | 0.618 / 50.48 | 0.686 / 47.58 |
-| 7930 | 0.580 / 0.19 | 0.562 / 0.16 | 0.536 / 52.33 | 0.600 / 52.58 | 0.526 / 50.53 | 0.597 / 47.68 |
+| 500 | 0.809 / 0.17 | 0.815 / 0.15 | 0.830 / 50.71 | 0.864 / 50.80 | 0.820 / 50.39 | 0.864 / 48.06 |
+| 1000 | 0.786 / 0.20 | 0.778 / 0.18 | 0.774 / 51.22 | 0.814 / 51.48 | 0.769 / 50.59 | 0.814 / 48.48 |
+| 2000 | 0.731 / 0.22 | 0.725 / 0.20 | 0.720 / 51.18 | 0.762 / 51.56 | 0.720 / 50.57 | 0.752 / 46.75 |
+| 4000 | 0.655 / 0.23 | 0.616 / 0.20 | 0.623 / 52.16 | 0.710 / 52.58 | 0.621 / 50.59 | 0.686 / 48.41 |
+| 7930 | 0.580 / 0.27 | 0.562 / 0.24 | 0.536 / 53.36 | 0.600 / 53.88 | 0.526 / 50.58 | 0.597 / 49.15 |
 
-Search time alone, without the encoder (median ms): 500 sessions: exact 0.26, HNSW 0.18; 1000 sessions: exact 0.47, HNSW 0.25; 2000 sessions: exact 0.82, HNSW 0.34; 4000 sessions: exact 1.06, HNSW 0.22; 7930 sessions: exact 2.08, HNSW 0.24.
+Search time alone, without the encoder (median ms): 500 sessions: exact 0.29, HNSW 0.18; 1000 sessions: exact 0.61, HNSW 0.24; 2000 sessions: exact 1.08, HNSW 0.29; 4000 sessions: exact 1.79, HNSW 0.28; 7930 sessions: exact 3.15, HNSW 0.30.
 
 Timing only (replicated vectors with noise; no recall claim):
 
 | Chunk vectors | Exact scan (ms) | HNSW search (ms) | HNSW build (s) |
 |:---|---:|---:|---:|
-| 50,000 | 2.52 | 0.17 | 3.8 |
-| 100,000 | 5.47 | 0.20 | 26.3 |
-| 200,000 | 9.78 | 0.17 | 17.6 |
-| 500,000 | 26.10 | not built |  |
-| 1,000,000 | 54.68 | not built |  |
+| 50,000 | 3.47 | 0.38 | 4.4 |
+| 100,000 | 6.25 | 0.33 | 9.9 |
+| 200,000 | 12.26 | 0.22 | 21.2 |
+| 500,000 | 29.86 | not built |  |
+| 1,000,000 | 56.95 | not built |  |
 
 ## INTIMA probe with embeddings
 
@@ -232,3 +232,26 @@ Signals built from 9,502 ESConv TRAIN seeker turns and their conversations' repo
 | distress k25 | 0.67 [0.59, 0.75] |
 | distress k100 | 0.73 [0.65, 0.81] |
 | dense novelty | 0.34 [0.26, 0.43] |
+
+## Router replication (protocol: datasets/longmemeval/REPLICATION_PROTOCOL.md)
+
+Confirmatory: the router frozen on the original 50 tuning questions, scored on 320 LongMemEval questions not used before. Replicated (interval above zero): **yes**.
+
+| Run | Queries encoded | Recall@10 | Minus random routing | Minus always-hybrid | AUROC |
+|:---|---:|---:|---:|---:|---:|
+| Final (deterministic code) | 74% | 0.972 | +0.027 [+0.018, +0.035] | -0.003 [-0.008, +0.000] | 0.745 |
+| Before the determinism fix | 77% | 0.974 | +0.025 [+0.018, +0.032] | -0.002 [-0.005, +0.000] | 0.736 |
+
+Hand-set MPCS rule on the same questions: recall@10 0.973, 98% encoded, minus random -0.000 [-0.005, +0.002].
+
+Exploratory, 200 random splits of all 470 answerable questions (median, 5th to 95th percentile; splits share data, so this is stability, not a confidence interval):
+
+| Tuning questions | Minus random routing | Splits above zero | Minus always-hybrid | Queries encoded |
+|:---|---:|---:|---:|---:|
+| 25 | +0.025 (+0.002 to +0.042) | 96% | -0.033 (-0.100 to -0.005) | 45% |
+| 50 | +0.031 (+0.013 to +0.043) | 99% | -0.024 (-0.062 to -0.005) | 52% |
+| 100 | +0.029 (+0.016 to +0.041) | 100% | -0.012 (-0.036 to -0.001) | 62% |
+| 200 | +0.029 (+0.021 to +0.039) | 100% | -0.011 (-0.026 to -0.002) | 65% |
+| 300 | +0.026 (+0.016 to +0.040) | 100% | -0.009 (-0.025 to +0.000) | 67% |
+
+LoCoMo: over 120 choices of 3 tuning conversations, router minus random +0.006 (+0.000 to +0.009), above zero in 92% of splits, 86% of queries encoded. Leave-one-conversation-out (1535 queries): +0.005 [+0.001, +0.009] (conversation bootstrap), 89% encoded.

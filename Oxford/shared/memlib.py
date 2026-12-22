@@ -169,7 +169,7 @@ class Index:
         if cand_only:
             acc: dict[int, float] = {}
             parts = []
-            for w, qw in weights.items():
+            for w, qw in sorted(weights.items()):  # fixed order: set order differs between processes
                 p = self.post.get(w)
                 if p is not None:
                     parts.append((p[0], p[1] * (self.idf[w] * qw)))
@@ -180,7 +180,7 @@ class Index:
             uniq, inv = np.unique(ids, return_inverse=True)
             return uniq, np.bincount(inv, weights=val, minlength=len(uniq)).astype(np.float32)
         s = np.zeros(self.N, dtype=np.float32)
-        for w, qw in weights.items():
+        for w, qw in sorted(weights.items()):  # fixed order: set order differs between processes
             p = self.post.get(w)
             if p is not None:
                 s[p[0]] += p[1] * (self.idf[w] * qw)
@@ -225,7 +225,7 @@ class Retriever:
     # query concepts, ordered by informativeness
     def _concepts(self, qtoks: list[str]) -> dict[str, float]:
         seen = {w for w in qtoks if w in ((self.ix.idf))}
-        return {w: self.ix.idf[w] for w in seen}
+        return {w: self.ix.idf[w] for w in sorted(seen)}  # ties in idf are broken alphabetically
 
     def _novelty(self, qtoks: list[str]) -> float:
         u = set(qtoks)

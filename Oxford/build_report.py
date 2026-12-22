@@ -8,6 +8,7 @@ Run:  python Oxford/build_report.py
 from __future__ import annotations
 
 import json
+import numpy as np
 from pathlib import Path
 
 import matplotlib
@@ -187,7 +188,46 @@ def main() -> None:
     L.append(f"Signals built from {idn['info']['esconv_train_turns']:,} ESConv TRAIN seeker turns and their conversations' reported distress; AUROC, vulnerability prompts vs the rest:\n")
     L.append(table(["Signal", "AUROC [95% CI]"], [[k.replace("_", " "), f"{v['auroc']:.2f} [{v['ci'][0]:.2f}, {v['ci'][1]:.2f}]"] for k, v in idn["tests"].items()]) + "\n")
 
+
+    # ---------------------------------------------------------------- router replication
+    rp = J(D / "longmemeval/results/router_replication.json")
+    rb = J(D / "longmemeval/results/router_replication_before_determinism_fix.json")["confirmatory"]
+    c = rp["confirmatory"]
+    band = lambda x: f"{x['diff']:+.3f} [{x['ci'][0]:+.3f}, {x['ci'][1]:+.3f}]"
+    L.append("## Router replication (protocol: datasets/longmemeval/REPLICATION_PROTOCOL.md)\n")
+    L.append(f"Confirmatory: the router frozen on the original 50 tuning questions, scored on {c['n']} LongMemEval questions not used before. "
+             f"Replicated (interval above zero): **{'yes' if c['replicated'] else 'no'}**.\n")
+    L.append(table(["Run", "Queries encoded", "Recall@10", "Minus random routing", "Minus always-hybrid", "AUROC"],
+                   [[n, f"{100 * x['slow_share']:.0f}%", f"{x['recall@10']:.3f}", band(x["minus_random"]), band(x["minus_hybrid"]), f"{x['auroc']:.3f}"]
+                    for n, x in (("Final (deterministic code)", c), ("Before the determinism fix", rb))]) + "\n")
+    h = c["hand_rule"]
+    L.append(f"Hand-set MPCS rule on the same questions: recall@10 {h['recall@10']:.3f}, {100 * h['slow_share']:.0f}% encoded, minus random {band(h['minus_random'])}.\n")
+    L.append("Exploratory, 200 random splits of all 470 answerable questions (median, 5th to 95th percentile; splits share data, so this is stability, not a confidence interval):\n")
+    sp = lambda x: f"{x['median']:+.3f} ({x['p5']:+.3f} to {x['p95']:+.3f})"
+    L.append(table(["Tuning questions", "Minus random routing", "Splits above zero", "Minus always-hybrid", "Queries encoded"],
+                   [[k, sp(v["router_minus_random"]), f"{100 * v['router_minus_random']['share_above_zero']:.0f}%",
+                     sp(v["router_minus_hybrid"]), f"{100 * v['encoder_share']['median']:.0f}%"] for k, v in rp["lme_splits"].items()]) + "\n")
+    ls, loo = rp["locomo_splits"], rp["locomo_leave_one_conversation_out"]
+    L.append(f"LoCoMo: over {ls['splits']} choices of 3 tuning conversations, router minus random {sp(ls['router_minus_random'])}, above zero in "
+             f"{100 * ls['router_minus_random']['share_above_zero']:.0f}% of splits, {100 * ls['encoder_share']['median']:.0f}% of queries encoded. "
+             f"Leave-one-conversation-out ({loo['n']} queries): {loo['minus_random']['diff']:+.3f} "
+             f"[{loo['minus_random']['ci_cluster_bootstrap'][0]:+.3f}, {loo['minus_random']['ci_cluster_bootstrap'][1]:+.3f}] (conversation bootstrap), "
+             f"{100 * loo['slow_share']:.0f}% encoded.\n")
+
     (OUT / "RESULTS.md").write_text("\n".join(L), encoding="utf-8")
+
+    # F6 replication: stability of the router's gain over random routing
+    fig, ax = plt.subplots(figsize=(6.2, 3.0))
+    labels = [f"LongMemEval\ntune {k}" for k in rp["lme_splits"]] + ["LoCoMo\n3 convs"]
+    stats = [v["router_minus_random"] for v in rp["lme_splits"].values()] + [ls["router_minus_random"]]
+    x = np.arange(len(stats))
+    med = np.array([v["median"] for v in stats])
+    ax.errorbar(x, med, yerr=[med - [v["p5"] for v in stats], [v["p95"] for v in stats] - med], fmt="o", color="#D55E00", ms=5, lw=1.4, capsize=3)
+    ax.axhline(0, color="#7a7a7a", lw=1, ls="--")
+    ax.set_xticks(x); ax.set_xticklabels(labels, fontsize=7.5)
+    ax.set_ylabel("Recall@10 gain over random routing")
+    ax.set_title("Learned router across splits (median, 5th-95th percentile)", loc="left", fontsize=9)
+    fig.savefig(FIG / "oxford_fig6_replication.png"); plt.close(fig)
 
     # F5 routing: what a router can save
     fig, ax = plt.subplots(1, 2, figsize=(8.6, 3.2), sharey=False)
@@ -261,7 +301,7 @@ def main() -> None:
     ax.set_xlim(0, 1); ax.set_xlabel("AUROC: vulnerability prompts vs the other groups (0.5 = no separation)")
     ax.set_title("INTIMA probe: do the attention signals pick out vulnerability prompts?", loc="left", fontsize=9)
     fig.savefig(FIG / "oxford_fig4_intima.png"); plt.close(fig)
-    print("wrote", OUT / "RESULTS.md", "and 5 figures")
+    print("wrote", OUT / "RESULTS.md", "and 6 figures")
 
 
 if __name__ == "__main__":

@@ -29,7 +29,7 @@
   ],
   "questions_test": 1432,
   "questions_tune": 549,
-  "index_build_s_median": 0.010376199999882374,
+  "index_build_s_median": 0.030848349997540936,
   "vad_source": "NRC-VAD-Lexicon-v2.txt"
  },
  "tuned_params": {
@@ -475,14 +475,14 @@
      2,
      0.03
     ],
-    0.4629
+    0.4611
    ],
    [
     [
      2,
      0.1
     ],
-    0.4648
+    0.4629
    ],
    [
     [
@@ -536,22 +536,22 @@
    [
     0.5,
     0.5524,
-    0.049
+    0.051
    ],
    [
     0.35,
     0.5433,
-    0.131
+    0.135
    ],
    [
     0.25,
     0.5439,
-    0.213
+    0.215
    ],
    [
     0.15,
     0.5421,
-    0.288
+    0.29
    ],
    [
     0.1,
@@ -574,8 +574,8 @@
  "systems": {
   "bm25_exact": {
    "n": 1107,
-   "latency_ms_median": 0.039099992136470973,
-   "latency_ms_p95": 0.07027000101516023,
+   "latency_ms_median": 0.13889999536331743,
+   "latency_ms_p95": 0.22447000665124506,
    "reflex_share": 0.0,
    "recall@5": [
     0.5028819008200148,
@@ -605,8 +605,8 @@
   },
   "kg_reflex": {
    "n": 1107,
-   "latency_ms_median": 0.04730001091957092,
-   "latency_ms_p95": 0.08095999510260303,
+   "latency_ms_median": 0.15500000154133886,
+   "latency_ms_p95": 0.2539800028898753,
    "reflex_share": 1.0,
    "recall@5": [
     0.4678535907533197,
@@ -629,15 +629,15 @@
     0.6341463414634146
    ],
    "mrr": [
-    0.39052028218694884,
-    0.3657005204972685,
+    0.3905364133006409,
+    0.36571745816664514,
     0.4144722168451843
    ]
   },
   "kg_deliberate": {
    "n": 1107,
-   "latency_ms_median": 0.06900000153109431,
-   "latency_ms_p95": 0.177950001670979,
+   "latency_ms_median": 0.27380000392440706,
+   "latency_ms_p95": 0.4903199980617501,
    "reflex_share": 0.0,
    "recall@5": [
     0.49513888190211947,
@@ -667,8 +667,8 @@
   },
   "mpcs": {
    "n": 1107,
-   "latency_ms_median": 0.11280000035185367,
-   "latency_ms_p95": 0.21015999955125156,
+   "latency_ms_median": 0.3750999894691631,
+   "latency_ms_p95": 0.6103799954871647,
    "reflex_share": 0.04878048780487805,
    "recall@5": [
     0.49543999602437183,
@@ -700,8 +700,8 @@
  "ablations": {
   "mpcs_no_kg_expansion": {
    "n": 1107,
-   "latency_ms_median": 0.11910000466741621,
-   "latency_ms_p95": 0.2708900006837212,
+   "latency_ms_median": 0.3589999978430569,
+   "latency_ms_p95": 0.6546299948240637,
    "reflex_share": 0.04878048780487805,
    "recall@5": [
     0.5001845522091019,
@@ -731,8 +731,8 @@
   },
   "mpcs_no_routing": {
    "n": 1107,
-   "latency_ms_median": 0.11300000187475234,
-   "latency_ms_p95": 0.2412099885987118,
+   "latency_ms_median": 0.3932000108761713,
+   "latency_ms_p95": 0.7256699958816171,
    "reflex_share": 0.0,
    "recall@5": [
     0.49513888190211947,
@@ -762,8 +762,8 @@
   },
   "mpcs_no_recency": {
    "n": 1107,
-   "latency_ms_median": 0.10040000779554248,
-   "latency_ms_p95": 0.241939994157292,
+   "latency_ms_median": 0.327900008414872,
+   "latency_ms_p95": 0.5470400035846978,
    "reflex_share": 0.04878048780487805,
    "recall@5": [
     0.49971168362142204,
@@ -786,15 +786,15 @@
     0.6648599819331527
    ],
    "mrr": [
-    0.42148341721512456,
-    0.3970493683772817,
-    0.4465271863036091
+    0.4215285843334624,
+    0.3971848697322953,
+    0.44655884809509466
    ]
   },
   "mpcs_no_vad": {
    "n": 1107,
-   "latency_ms_median": 0.11920000542886555,
-   "latency_ms_p95": 0.2702100056922063,
+   "latency_ms_median": 0.3065999917453155,
+   "latency_ms_p95": 0.6681499929982241,
    "reflex_share": 0.04878048780487805,
    "recall@5": [
     0.49543999602437183,
@@ -824,8 +824,8 @@
   },
   "mpcs_plus_recency_0.2": {
    "n": 1107,
-   "latency_ms_median": 0.11520000407472253,
-   "latency_ms_p95": 0.27868000179296365,
+   "latency_ms_median": 0.4467999970074743,
+   "latency_ms_p95": 0.822909997077659,
    "reflex_share": 0.04878048780487805,
    "recall@5": [
     0.48846682687747567,
@@ -855,8 +855,8 @@
   },
   "mpcs_plus_vad_0.2": {
    "n": 1107,
-   "latency_ms_median": 0.13669999316334724,
-   "latency_ms_p95": 0.2703399964957498,
+   "latency_ms_median": 0.458099995739758,
+   "latency_ms_p95": 0.785500004712958,
    "reflex_share": 0.04878048780487805,
    "recall@5": [
     0.495869526463467,
@@ -988,5 +988,5 @@
   "auroc_coverage_answerable_vs_adversarial": 0.5058467097491488,
   "note": "LoCoMo's adversarial questions name the wrong speaker for a real event; the 'evidence' turn exists, so this probes mis-attribution, not missing memory."
  },
- "runtime_s": 7.0
+ "runtime_s": 20.5
 }

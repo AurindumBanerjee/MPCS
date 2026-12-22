@@ -21,3 +21,11 @@ and tuning sets of 25 to 300 questions. (b) LoCoMo: every choice of 3 tuning con
 leave-one-conversation-out. Splits share data, so their spread shows stability and is not a confidence interval.
 
 The primary outcome is reported whichever way it comes out.
+
+## Deviation, recorded after the first confirmatory run
+
+The check that the script reproduces the first run failed (recall 0.966 against 0.973). Cause: the retrieval code read
+word sets in an order that differs between Python processes, so fast-path ties broke differently each run. Fixed in
+`shared/memlib.py` (fixed order for query concepts and term scoring); nothing else in the frozen design changed, and every
+affected experiment was rerun. The confirmatory result from before the fix is kept in
+`results/router_replication_before_determinism_fix.json` and reported next to the final one.

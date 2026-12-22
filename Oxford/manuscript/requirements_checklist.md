@@ -36,7 +36,7 @@ could not be opened from this environment, so anything not in that message is **
 
 - Earlier abstract drafts said graph indexing is "about six times faster". That holds against an exhaustive dense scan (ESConv)
   only, and `abstract.md` no longer claims it. The speed question is now whether the router can avoid the query encoder: the
-  hand-set MPCS rule cannot; a learned router does modestly on LongMemEval and not on LoCoMo.
+  hand-set MPCS rule cannot; a learned router does modestly on LongMemEval (replicated on 320 new questions) and negligibly on LoCoMo.
 - The ESConv test split was touched once before a leak fix; see Section 5 of the draft.
 
 ## Before submission: checks

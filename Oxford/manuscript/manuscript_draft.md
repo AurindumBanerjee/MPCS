@@ -38,8 +38,8 @@ audit trail, and what does the engine's adaptive threshold do when feedback is r
 
 **Contributions.** (1) A support-tool formulation and an open evaluation suite over five public corpora, with licences and
 splits fixed in advance. (2) Evidence on memory access: hybrid lexical and dense retrieval is clearly more accurate than either, the query encoder
-then dominates latency, a hand-set routing rule does no better than random, and a small learned router saves encoder calls on
-one benchmark but not the other. (3) Two findings about feedback and
+then dominates latency, a hand-set routing rule does no better than random, and a small learned router saves about a quarter of the
+encoder calls on LongMemEval (confirmed on unseen questions) and very little on LoCoMo. (3) Two findings about feedback and
 wellbeing: human supporters in ESConv do not appear to adapt their strategy to seekers' approval, and the engine's own
 threshold, replayed on real companion-robot ratings that include low scores, moves opposite to the over-reliance worry but also
 drops after poor feedback. (4) Negative results that matter for design: word-level affect signals do not identify vulnerability
@@ -143,14 +143,14 @@ Python without contraction or parallelism, so it says nothing about their method
 lexical scorer is already an index. On LoCoMo (about 590 turns per conversation) recall@10 of exact lexical scoring was 0.575
 [0.548, 0.603]; the concept graph's slow path 0.569 and the routed system 0.568 (paired difference to exact −0.007 [−0.017,
 +0.004]). The fast path alone, 0.539, lost accuracy; the routed system took the fast path only 5% of the time and was slower
-(0.113 ms against 0.039 ms). Ablating graph expansion, recency, affect or routing changed recall@10 by at most 0.007 (graph expansion:
+(0.375 ms against 0.139 ms; absolute timings vary with machine load). Ablating graph expansion, recency, affect or routing changed recall@10 by at most 0.007 (graph expansion:
 0.565 without against 0.568). On LongMemEval per-question haystacks (about 48 sessions) all systems that deliberate matched exact
 scoring (recall@10 0.955 [0.938, 0.970]).
 
 *Scaling.* When all 19,195 sessions are pooled, recall@10 of exact scoring falls from 0.737 at 1,000 sessions to 0.455 at 19,195.
-The fast path is faster only at the top end (0.43 ms against 0.66 ms at 19,195 sessions) and loses recall (0.406 against 0.455);
-the routed system is slower than exact scoring at every size beyond 2,000 sessions, even with the margin re-tuned per size.
-Building the concept graph took 29.4 s against 12.2 s for the index at the largest size. With lexical retrieval alone, routing
+The fast path is faster only at the top end (0.38 ms against 0.48 ms at 19,195 sessions) and loses recall (0.406 against 0.455);
+the routed system is slower than exact scoring at every size, even with the margin re-tuned per size.
+Building the concept graph took 33.95 s against 13.0 s for the index at the largest size. With lexical retrieval alone, routing
 between two cheap paths wins nothing. Routing matters only when the slow path is expensive, which Section 5.6 tests.
 
 *Holding back on missing evidence.* In LongMemEval's 23 test abstention questions the top memory's coverage separated them from
@@ -218,13 +218,20 @@ vectors), and an HNSW index searches 200,000 vectors in 0.17 ms. So at the scale
 whether the encoder is called.
 
 *Routing.* The hand-set rule (thin margin or novel query means deliberate) sent almost every query to the slow path and did no
-better than random routing with the same share (LoCoMo 0.646 against 0.647; LongMemEval 0.974 against 0.979). A logistic model
-over six cheap lexical features, fitted on the tuning split, predicted which queries need the hybrid with AUROC 0.554 on LoCoMo
-and 0.690 on LongMemEval. On LongMemEval, at the threshold chosen on tuning data it encoded 60% of queries for recall@10 0.973:
-+0.028 [+0.008, +0.049] over random routing at the same share, and -0.008 [-0.022, +0.000] against always encoding. On LoCoMo
-the gain over random was +0.006 [-0.000, +0.012] while still encoding 86% of queries. The oracle shows that most queries do not
-need the slow path, but cheap lexical signals identify them only partly. These results rest on one split and, for LongMemEval,
-100 test questions; they should be replicated before being relied on.
+better than random routing with the same share (LoCoMo 0.646 against 0.647; LongMemEval 0.974 against 0.979). We then fitted a
+logistic model over six cheap lexical features on the tuning split. On the first 100 LongMemEval test questions it predicted
+which queries need the hybrid with AUROC 0.680 and encoded 61% of them, but its gain over random routing, +0.017
+[-0.006, +0.040], was not clearly above zero. On LoCoMo (AUROC 0.554) the gain was +0.004 [-0.002, +0.010].
+
+*Replication.* We fixed the test in advance (`REPLICATION_PROTOCOL.md`): the router, its threshold and all settings unchanged,
+scored on the 320 answerable LongMemEval questions not used before. It encoded 74% of queries for recall@10 0.972: +0.027
+[+0.018, +0.035] over random routing at the same share and -0.003 [-0.008, +0.000] against always encoding (AUROC 0.745). The
+result replicated. A first run of this test, before we fixed an ordering bug that made fast-path ties differ between runs,
+gave +0.025 [+0.018, +0.032]. In exploratory resplits of all 470 questions the gain over random was above zero in 96% to 100%
+of 200 splits, depending on how many questions were used for tuning. On LoCoMo it stayed tiny (leave-one-conversation-out
++0.005 [+0.001, +0.009], with 89% of queries still encoded). So cheap lexical signals can spare about a quarter of encoder
+calls on one benchmark at almost no cost in recall; they are far from the oracle, which encodes only 16%, and they barely help
+on the other.
 
 *Memory growth.* With all 7,930 embedded sessions pooled, recall@10 was 0.580 lexical, 0.536 dense and 0.600 hybrid: the
 dense score degrades faster than the lexical one as memory fills, and fusion remains the best of the three.
@@ -234,7 +241,8 @@ dense score degrades faster than the lexical one as memory fills, and fusion rem
 Points to develop, each tied to a result above:
 
 0. A fast/slow design pays off only when the slow path is costly and the router can tell when it is needed. The first holds
-   once an encoder is involved; the second holds partly, on one of two benchmarks, and not with our hand-set rule.
+   once an encoder is involved; the second holds partly (clearly on LongMemEval, negligibly on
+   LoCoMo), and not with our hand-set rule.
 1. Auditability is real and cheap: every suggestion has a trace, and the fast path adds little cost over a plain index at small
    memory sizes. But auditability is not accuracy, and our tool does not beat simple priors on ESConv.
 2. The two findings on feedback point in different directions. Supporters do not appear to track approval; the engine's

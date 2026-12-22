@@ -17,7 +17,7 @@ MPCS is framed as a *support tool* that assists a human supporter, who keeps eve
 | `datasets/hri_cues/` | companion-robot enjoyment ratings, Swedish (CC BY 4.0): engagement prediction and threshold replay |
 | `datasets/intima/` | INTIMA companionship prompts (CC BY 4.0), probe only |
 | `datasets/emowoz_cs/`, `datasets/reddit_companion/` | **not available**: need a form / data-use agreement; READMEs say what to do |
-| `results/RESULTS.md`, `results/figures/` | generated tables and five figures |
+| `results/RESULTS.md`, `results/figures/` | generated tables and six figures |
 | `manuscript/` | `abstract.md` (generated), `manuscript_draft.md`, `requirements_checklist.md`, `cv_notes.md`, `references_to_verify.md` |
 
 `datasets/*/raw/` is git-ignored (licences differ; LongMemEval is 290 MB).
@@ -35,6 +35,8 @@ python Oxford/datasets/longmemeval/embed_subset.py     # ~50 min once, cached
 python Oxford/datasets/longmemeval/embed_queries.py
 python Oxford/datasets/longmemeval/run_dense.py        # ~2 min
 python Oxford/datasets/intima/run_dense.py
+python Oxford/datasets/longmemeval/embed_replication.py   # ~55 min once, cached
+python Oxford/datasets/longmemeval/replicate_router.py    # ~2 min
 python Oxford/build_report.py                          # tables and figures
 python Oxford/manuscript/build_abstract.py             # abstract from the result files
 python Oxford/manuscript/check_numbers.py              # flag numbers not found in results
@@ -47,7 +49,8 @@ Raw data: see each dataset's README for the source URL, licence and file names. 
 
 - **Memory access.** Hybrid lexical + dense retrieval beats either alone (LoCoMo 0.575 -> 0.657 recall@10; LongMemEval subset
   0.922 -> 0.981). The query encoder then dominates latency (28-48 ms vs under 1 ms). The hand-set MPCS routing rule does no
-  better than random; a learned router beats random on LongMemEval (60% of queries encoded, recall 0.973), not on LoCoMo.
+  better than random; a learned router, frozen and tested on 320 new LongMemEval questions, beats random by +0.027 [0.018, 0.035] (74% of queries
+  encoded, recall 0.972); on LoCoMo the gain is negligible.
 - **Feedback.** ESConv supporters do not appear to adapt to approval (22.0% vs 21.4% strategy repeats). On real companion-robot
   ratings the engine's threshold rises after good feedback and falls after poor feedback, the opposite of the over-reliance
   worry, but with a "more willing to act after bad outcomes" side effect.
