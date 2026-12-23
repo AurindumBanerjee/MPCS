@@ -8,12 +8,17 @@ from __future__ import annotations
 import glob
 import importlib.util
 import json
+import os
 import sys
 import time
 from datetime import datetime
 from pathlib import Path
 
-import numpy as np
+# One math thread: the matrices are small and the machine is shared.
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ[_v] = "1"
+
+import numpy as np  # noqa: E402
 
 OX = Path(__file__).resolve().parent
 sys.path.insert(0, str(OX / "shared"))
@@ -104,6 +109,21 @@ def summarise(tasks, folds, groups):
     return r
 
 
+def report(name, r, res):
+    """Save and print one benchmark as soon as it is done, so a later time-out cannot lose it."""
+    (OX / "results").mkdir(exist_ok=True)
+    json.dump(res, open(OX / "results" / "learned_parameters.json", "w", encoding="utf-8"), indent=1)
+    print("==", name, "n", r["n"], "slow share", round(r["slow_share"], 3))
+    print("  recall", {k: round(v, 4) for k, v in r["recall@10"].items()})
+    for part in ("primary", "secondary"):
+        for k, v in r[part].items():
+            print(f"  {k}: {v['diff']:+.4f} [{v['ci'][0]:+.4f}, {v['ci'][1]:+.4f}]")
+    print("  weights", {k: round(v["mean"], 3) for k, v in r["weights"].items()}, "l2", r["l2_chosen"])
+    if "learning_curve" in r:
+        print("  curve", {k: round(v["median"], 4) for k, v in r["learning_curve"].items()})
+    sys.stdout.flush()
+
+
 def main():
     t0 = time.time()
     res = {}
@@ -112,24 +132,15 @@ def main():
     perm = np.random.default_rng(10).permutation(len(tasks))
     res["longmemeval"] = summarise(tasks, np.array_split(perm, 5), None)
     res["longmemeval"]["learning_curve"] = LN.learning_curve(tasks, perm[:100], perm[100:], (10, 25, 50, 100, 200, 370))
+    report("longmemeval", res["longmemeval"], res)
     print("LongMemEval done", round(time.time() - t0), "s", flush=True)
 
     tasks = locomo_tasks()
     groups = np.array([t["group"] for t in tasks])
+    print("LoCoMo tasks", len(tasks), round(time.time() - t0), "s", flush=True)
     res["locomo"] = summarise(tasks, [np.flatnonzero(groups == g) for g in np.unique(groups)], groups)
     res["runtime_s"] = round(time.time() - t0, 1)
-    (OX / "results").mkdir(exist_ok=True)
-    json.dump(res, open(OX / "results" / "learned_parameters.json", "w", encoding="utf-8"), indent=1)
-
-    for name in ("longmemeval", "locomo"):
-        r = res[name]
-        print("==", name, "n", r["n"], "slow share", round(r["slow_share"], 3))
-        print("  recall", {k: round(v, 4) for k, v in r["recall@10"].items()})
-        for part in ("primary", "secondary"):
-            for k, v in r[part].items():
-                print(f"  {k}: {v['diff']:+.4f} [{v['ci'][0]:+.4f}, {v['ci'][1]:+.4f}]")
-        print("  weights", {k: round(v["mean"], 3) for k, v in r["weights"].items()}, "l2", r["l2_chosen"])
-    print("curve", {k: round(v["median"], 4) for k, v in res["longmemeval"]["learning_curve"].items()})
+    report("locomo", res["locomo"], res)
     print("saved", res["runtime_s"], "s")
 
 

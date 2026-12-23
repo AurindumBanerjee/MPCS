@@ -74,7 +74,10 @@ def learn_weights(train: list[dict], rng, mask=None) -> tuple[np.ndarray, float]
     p = rng.permutation(len(train))
     cut = max(1, len(train) // 5)
     val, fit = [train[i] for i in p[:cut]], [train[i] for i in p[cut:]]
-    scores = {l2: np.mean([recall(t, ranked(t, fit_ranker(fit, l2, mask))) for t in val]) for l2 in L2_GRID}
+    scores = {}
+    for l2 in L2_GRID:
+        w = fit_ranker(fit, l2, mask)  # once per penalty, not once per validation query
+        scores[l2] = np.mean([recall(t, ranked(t, w)) for t in val])
     best = max(L2_GRID, key=lambda l2: (scores[l2], l2))  # ties: the stronger penalty
     return fit_ranker(train, best, mask), best
 
