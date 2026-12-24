@@ -255,3 +255,37 @@ Exploratory, 200 random splits of all 470 answerable questions (median, 5th to 9
 | 300 | +0.026 (+0.016 to +0.040) | 100% | -0.009 (-0.025 to +0.000) | 67% |
 
 LoCoMo: over 120 choices of 3 tuning conversations, router minus random +0.006 (+0.000 to +0.009), above zero in 92% of splits, 86% of queries encoded. Leave-one-conversation-out (1535 queries): +0.005 [+0.001, +0.009] (conversation bootstrap), 89% encoded.
+
+## Learned parameters (protocol: LEARNER_PROTOCOL.md)
+
+Cross-validation on benchmarks used before, not a fresh test set. Ranking weights and router are fitted on the training folds only.
+
+| Recall@10 on held-out folds | LongMemEval (n=470) | LoCoMo (n=1535) |
+|:---|---:|---:|
+| Fast path only | 0.864 | 0.528 |
+| Fixed hybrid (0.7 dense, 0.3 lexical) | 0.979 | 0.646 |
+| Learned ranking | 0.979 | 0.660 |
+| Learned ranking + learned router | 0.970 | 0.651 |
+| Random routing, same share | 0.941 | 0.649 |
+| Queries sent to the slow path | 67% | 92% |
+
+| Difference in recall@10 [95% CI] | LongMemEval | LoCoMo |
+|:---|---:|---:|
+| Primary: learned minus fixed hybrid | +0.000 [+0.000, +0.000] | +0.013 [-0.002, +0.029] |
+| Primary: router minus random | +0.028 [+0.019, +0.038] | +0.002 [-0.002, +0.007] |
+| Router minus always slow | -0.010 [-0.018, -0.003] | -0.009 [-0.015, -0.004] |
+| Learned minus without lexical | +0.000 [+0.000, +0.000] | +0.002 [+0.000, +0.004] |
+| Learned minus without dense | +0.049 [+0.035, +0.065] | +0.097 [+0.068, +0.126] |
+| Learned minus without graph | +0.000 [+0.000, +0.000] | +0.001 [-0.004, +0.006] |
+| Learned minus without recency | +0.000 [+0.000, +0.000] | -0.003 [-0.006, +0.000] |
+| Learned minus without affect | +0.000 [+0.000, +0.000] | +0.000 [-0.002, +0.002] |
+
+| Mean learned weight (range over folds) | LongMemEval | LoCoMo |
+|:---|---:|---:|
+| lexical | 0.18 (-0.20 to 0.32) | 0.00 (-0.03 to 0.02) |
+| dense | 1.72 (1.59 to 2.07) | 1.60 (1.56 to 1.65) |
+| graph | 0.49 (0.39 to 0.83) | 0.31 (0.29 to 0.35) |
+| recency | 0.27 (0.15 to 0.57) | -0.14 (-0.26 to -0.08) |
+| affect | -0.01 (-0.09 to 0.02) | 0.59 (0.21 to 1.69) |
+
+LongMemEval recall@10 by number of training questions (median of 20 draws, 100 fixed test questions): 10: 0.969, 25: 0.968, 50: 0.969, 100: 0.981, 200: 0.985, 370: 0.987.

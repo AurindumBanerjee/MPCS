@@ -37,6 +37,7 @@ python Oxford/datasets/longmemeval/run_dense.py        # ~2 min
 python Oxford/datasets/intima/run_dense.py
 python Oxford/datasets/longmemeval/embed_replication.py   # ~55 min once, cached
 python Oxford/datasets/longmemeval/replicate_router.py    # ~2 min
+python Oxford/learn_parameters.py                      # ~5 min; learned weights and router, cross-validated
 python Oxford/build_report.py                          # tables and figures
 python Oxford/manuscript/build_abstract.py             # abstract from the result files
 python Oxford/manuscript/check_numbers.py              # flag numbers not found in results
@@ -51,6 +52,8 @@ Raw data: see each dataset's README for the source URL, licence and file names. 
   0.922 -> 0.981). The query encoder then dominates latency (28-48 ms vs under 1 ms). The hand-set MPCS routing rule does no
   better than random; a learned router, frozen and tested on 320 new LongMemEval questions, beats random by +0.027 [0.018, 0.035] (74% of queries
   encoded, recall 0.972); on LoCoMo the gain is negligible.
+- **Learned parameters** (cross-validated). Learned ranking weights do not clearly beat the fixed hybrid (LongMemEval +0.000;
+  LoCoMo +0.013 [-0.002, +0.029]). Only the dense signal clearly matters. The learned router beats random on LongMemEval only.
 - **Feedback.** ESConv supporters do not appear to adapt to approval (22.0% vs 21.4% strategy repeats). On real companion-robot
   ratings the engine's threshold rises after good feedback and falls after poor feedback, the opposite of the over-reliance
   worry, but with a "more willing to act after bad outcomes" side effect.

@@ -214,6 +214,28 @@ def main() -> None:
              f"[{loo['minus_random']['ci_cluster_bootstrap'][0]:+.3f}, {loo['minus_random']['ci_cluster_bootstrap'][1]:+.3f}] (conversation bootstrap), "
              f"{100 * loo['slow_share']:.0f}% encoded.\n")
 
+    # ---------------------------------------------------------------- learned parameters
+    lp = J(OUT / "learned_parameters.json")
+    L.append("## Learned parameters (protocol: LEARNER_PROTOCOL.md)\n")
+    L.append("Cross-validation on benchmarks used before, not a fresh test set. Ranking weights and router are fitted on the training folds only.\n")
+    sets = [("LongMemEval", lp["longmemeval"]), ("LoCoMo", lp["locomo"])]
+    L.append(table(["Recall@10 on held-out folds"] + [f"{n} (n={r['n']})" for n, r in sets],
+                   [[lab] + [f"{r['recall@10'][k]:.3f}" for _, r in sets] for k, lab in
+                    (("fast", "Fast path only"), ("fixed", "Fixed hybrid (0.7 dense, 0.3 lexical)"), ("learned", "Learned ranking"),
+                     ("router", "Learned ranking + learned router"), ("random", "Random routing, same share"))]
+                   + [["Queries sent to the slow path"] + [f"{100 * r['slow_share']:.0f}%" for _, r in sets]]) + "\n")
+    L.append(table(["Difference in recall@10 [95% CI]"] + [n for n, _ in sets],
+                   [[lab] + [band(r[part][k]) for _, r in sets] for part, k, lab in
+                    [("primary", "learned_minus_fixed", "Primary: learned minus fixed hybrid"),
+                     ("primary", "router_minus_random", "Primary: router minus random"),
+                     ("secondary", "router_minus_learned", "Router minus always slow")]
+                    + [("secondary", f"learned_minus_without_{s}", f"Learned minus without {s}") for s in ("lexical", "dense", "graph", "recency", "affect")]]) + "\n")
+    L.append(table(["Mean learned weight (range over folds)"] + [n for n, _ in sets],
+                   [[s] + [f"{r['weights'][s]['mean']:.2f} ({r['weights'][s]['min']:.2f} to {r['weights'][s]['max']:.2f})" for _, r in sets]
+                    for s in ("lexical", "dense", "graph", "recency", "affect")]) + "\n")
+    L.append("LongMemEval recall@10 by number of training questions (median of 20 draws, 100 fixed test questions): "
+             + ", ".join(f"{k}: {v['median']:.3f}" for k, v in lp["longmemeval"]["learning_curve"].items()) + ".\n")
+
     (OUT / "RESULTS.md").write_text("\n".join(L), encoding="utf-8")
 
     # F6 replication: stability of the router's gain over random routing

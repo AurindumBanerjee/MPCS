@@ -1,4 +1,23 @@
-# References to verify (none has been checked against its source)
+# References: verification status (24 Dec 2026)
+
+**Title and authors confirmed** on arXiv, Crossref or Zenodo:
+
+- Liu, Zheng, Demasi, Sabour, Li, Yu, Jiang, Huang. Towards Emotional Support Dialog Systems. ACL 2021. arXiv 2106.01144
+- Maharana, Lee, Tulyakov, Bansal, Barbieri, Fang. Evaluating Very Long-Term Conversational Memory of LLM Agents. 2024. arXiv 2402.17753
+- Wu, Wang, Yu, Zhang, Chang, Yu. LongMemEval. ICLR 2025. arXiv 2410.10813
+- Irfan, Miniota, Thunberg, Lagerstedt, Kuoppamäki, Skantze, Abelho Pereira. HRI CUES Dataset. 2024. Zenodo 12588810
+- Kaffee, Pistilli, Jernite. INTIMA. 2025. arXiv 2508.09998
+- Chu, Gerard, Pawar, Bickham, Lerman. Illusions of Intimacy. 2025. arXiv 2505.11649
+- Labat, Demeester, Hoste. A Customer Journey in the Land of Oz. 2025. arXiv 2511.21909
+- Zhang, Zhao, Hancock, Kraut, Yang. The Rise of AI Companions. 2025. arXiv 2506.12605
+- Mohammad. NRC VAD Lexicon v2. 2025. arXiv 2503.23547
+- Xiao et al. C-Pack (the bge embedding models). SIGIR 2024. arXiv 2309.07597
+- Evans, Stanovich. Dual-Process Theories of Higher Cognition. Perspectives on Psychological Science, 2013. doi 10.1177/1745691612460685
+
+**Still open:** Dwivedi & Banerjee (HPEC 2024) and ContraMST (FGCS 2025) were not found in Crossref or web search; ask the authors.
+Kahneman 2011 and Rescorla & Wagner 1972 are not confirmed. Only the ESConv paper's collection section and three abstracts were read.
+
+## Original notes (before checking)
 
 | Short name | What I believe it is | Where it came from |
 |:---|:---|:---|

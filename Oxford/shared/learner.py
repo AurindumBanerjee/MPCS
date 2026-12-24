@@ -127,6 +127,7 @@ def cross_validate(tasks: list[dict], folds: list[np.ndarray], seed: int = 10) -
             wm, _ = learn_weights(train, np.random.default_rng(seed), mask)
             for i in te:
                 out[f"without_{s}"][i] = recall(tasks[i], ranked(tasks[i], wm))
+        print(f"  fold {len(weights)}/{len(folds)} done", flush=True)
     W = np.array(weights)
     return {"per_query": out,
             "weights": {s: {"mean": float(W[:, j].mean()), "min": float(W[:, j].min()), "max": float(W[:, j].max())}

@@ -1,7 +1,7 @@
 # Relational Restraint: An Auditable Memory Mechanism for When AI Support Should Speak, Recall or Hold Back
 
 **Draft status.** Working draft for the Oxford Intersections: AI in Society, *AI & Relationships* unit (OUP). The call asks for
-5,000–8,000 words after acceptance; final manuscripts are due 30 March 2027. This file is about 3,900 words; the word budget at
+5,000–8,000 words after acceptance; final manuscripts are due 30 March 2027. This file is about 4,100 words; the word budget at
 the end says what each remaining section needs. Every number was copied from a result file produced by a script in this
 repository (`Oxford/results/RESULTS.md`, `CogSci_Assistance/reports/*.md`); `Oxford/manuscript/check_numbers.py` flags any
 decimal number in this draft that does not appear in those files. Citations marked **[verify]** are from memory or search
@@ -49,12 +49,13 @@ predicting a person's engagement. We do **not** claim that the tool helps anyone
 ## 2. Related work (to expand to about 700 words; all **[verify]**)
 
 - Emotional-support dialogue: ESConv (Liu et al., ACL 2021), strategy labels from the Helping Skills framework.
-- Long-term conversational memory benchmarks: LoCoMo (Maharana et al., 2024), LongMemEval (Wu et al., 2024/2025).
+- Long-term conversational memory benchmarks: LoCoMo (Maharana et al., 2024), LongMemEval (Wu et al., ICLR 2025).
 - Companion AI and intimacy: "Illusions of Intimacy" (arXiv 2505.11649); INTIMA (arXiv 2508.09998); Reddit-based studies of
-  companion users; Character.AI wellbeing study (arXiv 2506.12605).
-- Social robots in eldercare: HRI CUES (Zenodo 12588810).
+  companion users; Zhang et al. (arXiv 2506.12605), where companionship-oriented use of Character.AI was associated with lower
+  well-being (survey and chat data; an association, not a causal claim).
+- Social robots in eldercare: HRI CUES (Irfan et al., 2024, Zenodo 12588810).
 - Customer-service emotion and strategy: EmoWOZ-CS (arXiv 2511.21909), not yet used (access form).
-- Dynamic maximum-spanning-tree work that inspired the memory tree: Dwivedi & Banerjee (HPEC 2024; ContraMST, FGCS 2025).
+- Dynamic maximum-spanning-tree work that inspired the memory tree: Dwivedi & Banerjee (HPEC 2024; ContraMST, FGCS 2025) **[not found in Crossref or web search; get the citation from the authors]**.
   Our implementation is our own and shares no code with theirs.
 - Dual-process models and reinforcement learning of preferences: Rescorla & Wagner (1972) **[verify]**.
 - Philosophy and ethics of human–AI friendship and sycophancy: to be written with the section editors' topics in mind
@@ -125,9 +126,10 @@ under-confident (expected calibration error 0.131); a temperature fitted on vali
 Seekers rate some supporter turns 1–5. Across 5,334 supporter–seeker–supporter triples (1,271 conversations) supporters repeated
 their strategy 22.0% of the time after ratings of 4–5 and 21.4% after 1–3, a difference of +0.6 points [−2.3, +3.4]. Controlling
 for each strategy's own repeat rate, the excess difference was −0.2 points [−2.9, +2.6] (permutation p = 0.71). The previous
-strategy alone predicted the next better than the global prior, but adding the rating did not help. **Caveat:** we could not
-confirm from the data whether supporters saw the ratings, and only 178 triples have ratings of 2 or below, so this supports a
-hypothesis (skilled support is not approval-driven) rather than establishing it; the dataset's collection protocol must be checked.
+strategy alone predicted the next better than the global prior, but adding the rating did not help. **Caveat:** the
+dataset paper describes the ratings but does not say whether supporters saw them, and only 178 triples have ratings of 2 or below.
+The supporters were trained crowdworkers. So this supports a hypothesis (trained support is not approval-driven) rather than
+establishing it.
 
 ### 5.3 Memory access
 
@@ -236,6 +238,25 @@ on the other.
 *Memory growth.* With all 7,930 embedded sessions pooled, recall@10 was 0.580 lexical, 0.536 dense and 0.600 hybrid: the
 dense score degrades faster than the lexical one as memory fills, and fusion remains the best of the three.
 
+### 5.7 Can the tool learn its own parameters?
+
+We replaced the hand-set values with learned ones: ranking weights over five signals (word match, meaning, concept graph,
+recency, affect match) and the fast/slow router, fitted on training folds and scored on held-out folds. The plan was fixed before
+the first run (`LEARNER_PROTOCOL.md`). Both benchmarks had been used earlier, so this is cross-validation, not a fresh test.
+
+| Recall@10, held-out folds | LongMemEval (470) | LoCoMo (1,535) |
+|:---|---:|---:|
+| Fixed hybrid | 0.979 | 0.646 |
+| Learned ranking | 0.979 | 0.660 |
+| Learned minus fixed | +0.000 [+0.000, +0.000] | +0.013 [-0.002, +0.029] |
+| Learned router minus random | +0.028 [+0.019, +0.038] | +0.002 [-0.002, +0.007] |
+| Queries sent to the slow path | 67% | 92% |
+
+Learned weights did not clearly beat the fixed hybrid on either benchmark. LongMemEval has little room left: only 18 of its 470
+questions fall short of full recall under the fixed hybrid. The router again beat random routing on LongMemEval and not on LoCoMo.
+Dropping the dense signal cost 0.049 and 0.097; dropping the concept graph, recency or affect made no clear difference on either.
+In these benchmarks, then, the signals closest to the cognitive account add auditability but no measurable recall.
+
 ## 6. Discussion: what restraint needs (to expand to about 900 words)
 
 Points to develop, each tied to a result above:
@@ -258,8 +279,9 @@ Points to develop, each tied to a result above:
 
 - Single CPU machine; one small embedding model, not tuned; dense results on LongMemEval use a subset with sessions cut at about
   1,000 words; no language model in the loop.
-- ESConv is a crowdsourced corpus of text support chats; its strategy labels are not ground truth for quality. LoCoMo and
-  LongMemEval were built with LLM assistance and are not natural logs **[verify against the dataset papers]**.
+- ESConv is a crowdsourced corpus of text support chats; its strategy labels are not ground truth for quality. LoCoMo's
+  conversations were generated by LLM agents and then checked and edited by people, so they are not natural logs; how
+  LongMemEval's chats were produced is still **[to verify in the full paper]**.
 - HRI CUES is small (25 people, 590 exchanges), in Swedish, with moderately reliable raters, and its text could not be analysed
   with an English affect lexicon.
 - INTIMA prompts are generated text.
@@ -301,4 +323,4 @@ Not yet compiled. See `references_to_verify.md`.
 | 7 Limitations | outline | 500 |
 | 8 Supporter study | outline | 600 |
 | 9 Ethics and availability | outline | 250 |
-| **Total** | ~3,900 | ~7,500 |
+| **Total** | ~4,100 | ~7,500 |
