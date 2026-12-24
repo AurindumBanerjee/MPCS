@@ -9,6 +9,7 @@ Vectors are cached on disk so each text is embedded once.
 
 from __future__ import annotations
 
+import os
 import time
 from pathlib import Path
 
@@ -16,6 +17,7 @@ import numpy as np
 
 MODEL = "BAAI/bge-small-en-v1.5"
 QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
+DEVICE = os.environ.get("MPCS_DEVICE", "cpu")  # "cuda" on the HPC; reported latencies are CPU only
 _tok = _mod = None
 
 
@@ -26,7 +28,7 @@ def _load(threads: int = 8):
         from transformers import AutoModel, AutoTokenizer
         torch.set_num_threads(threads)
         _tok = AutoTokenizer.from_pretrained(MODEL)
-        _mod = AutoModel.from_pretrained(MODEL).eval()
+        _mod = AutoModel.from_pretrained(MODEL).eval().to(DEVICE)
     return _tok, _mod
 
 
@@ -42,10 +44,10 @@ def embed(texts: list[str], query: bool = False, batch: int = 64, max_len: int =
     with torch.inference_mode():
         for bi, s in enumerate(range(0, len(texts), batch)):
             idx = order[s:s + batch]
-            enc = tok([texts[i] for i in idx], padding=True, truncation=True, max_length=max_len, return_tensors="pt")
+            enc = tok([texts[i] for i in idx], padding=True, truncation=True, max_length=max_len, return_tensors="pt").to(DEVICE)
             v = mod(**enc).last_hidden_state[:, 0]
             v = torch.nn.functional.normalize(v, dim=-1)
-            out[idx] = v.numpy()
+            out[idx] = v.cpu().numpy()
             if log_every and bi % log_every == 0:
                 print(f"  embedded {min(s + batch, len(texts))}/{len(texts)} in {time.time() - t0:.0f}s", flush=True)
     return out
