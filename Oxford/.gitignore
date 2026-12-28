@@ -7,3 +7,7 @@ __pycache__/
 
 *.npy
 *.npz
+
+# private notes
+manuscript/requirements_checklist.md
+manuscript/cv_notes.md
