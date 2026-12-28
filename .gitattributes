@@ -1,0 +1,3 @@
+# Third-party data: keep bytes exact so the published checksums hold
+datasets/raw/* -text
+Oxford/datasets/*/raw/* -text

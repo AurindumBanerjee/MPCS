@@ -221,7 +221,12 @@ __marimo__/
 to_delete/
 
 
+# Local working log (never commit)
+/context.md
+
 # Dataset downloads (NRC VAD may not be redistributed) and full event files
-datasets/raw/
+datasets/raw/*
+!datasets/raw/ESConv.json
+!datasets/raw/psych101_strided_raw.json
 datasets/processed/mpcs_cogsci_sample.jsonl
 datasets/processed/mpcs_cogsci_sample.csv

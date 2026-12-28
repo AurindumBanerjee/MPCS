@@ -31,7 +31,7 @@ call page, https://philevents.org/event/show/156129.
 1. Author list, affiliations, ORCID, corresponding author, and the CV (do not let a model write your CV facts).
 2. Whether to name this work as a position/empirical paper; the call also welcomes non-philosophy submissions.
 3. Whether to push the repository (nothing has been pushed) and which parts to make public. ESConv and LoCoMo are CC BY-NC
-   4.0 and the NRC lexicon is non-commercial; raw files are git-ignored.
+   4.0 and the NRC lexicon is non-commercial; the shared data files are listed in `Oxford/datasets/README.md`.
 4. Ethics: the planned supporter study (Section 8) needs approval from your institution's ethics board before any data collection.
 5. Dataset access that needs a person: EmoWOZ-CS form (https://lt3.ugent.be/resources/emowoz-cs-en-nl/) and the data-use
    agreement for the "Illusions of Intimacy" Reddit companion chats (contact the paper's authors).

@@ -1,5 +1,7 @@
-# raw downloads are never committed (licences differ; sizes are large for LongMemEval)
-datasets/*/raw/
+# raw downloads: only the redistributable, small ones are committed (see datasets/README.md)
+datasets/longmemeval/raw/
+datasets/emowoz_cs/raw/
+datasets/reddit_companion/raw/
 datasets/*/processed/*.jsonl
 __pycache__/
 
