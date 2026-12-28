@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-docs_dir = Path("docs")
+docs_dir = Path(__file__).resolve().parents[2] / "docs"
 records = json.loads((docs_dir / "Materia_Medica_PubMed_Records.json").read_text(encoding="utf-8"))
 
 remedy_groups = {}

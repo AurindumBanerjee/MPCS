@@ -2,11 +2,12 @@ import json
 from pathlib import Path
 import sys
 
-sys.path.insert(0, "LocalKG/src")
+REPO_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO_ROOT / "LocalKG" / "src"))
 from lkg.viz.graph_viz import HTML_TEMPLATE
 
-data_dir = Path("LocalKG/data/extracted")
-docs_dir = Path("docs")
+data_dir = REPO_ROOT / "LocalKG" / "data" / "extracted"
+docs_dir = REPO_ROOT / "docs"
 
 full_graph = json.loads((data_dir / "kg_full_materia_medica_cleaned.graph.json").read_text(encoding="utf-8"))
 full_json_str = json.dumps(full_graph, ensure_ascii=False)

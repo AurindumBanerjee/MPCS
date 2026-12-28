@@ -1,5 +1,5 @@
 """
-Dense embeddings for the Oxford experiments (run with the TogAI conda environment:
+Dense embeddings for the Oxford experiments (tested with
 torch 2.5 CPU, transformers 4.45, faiss 1.9).
 
 Model: BAAI/bge-small-en-v1.5 (33M parameters, 384 dimensions, MIT licence), CLS pooling, L2-normalised.

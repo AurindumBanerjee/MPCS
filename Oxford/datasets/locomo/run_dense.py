@@ -2,7 +2,7 @@
 LoCoMo with dense embeddings (bge-small-en-v1.5) and hybrid retrieval, plus MPCS routing between the
 lexical concept-graph fast path (no model call) and the hybrid slow path (pays for the query encoder).
 
-Run (TogAI env):  C:/Users/aurin/anaconda3/envs/TogAI/python.exe Oxford/datasets/locomo/run_dense.py
+Run:  python Oxford/datasets/locomo/run_dense.py
 Needs results/locomo_results.json (the tuned lexical parameters) from run_experiment.py.
 """
 

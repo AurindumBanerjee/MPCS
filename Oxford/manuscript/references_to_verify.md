@@ -30,6 +30,6 @@ Kahneman 2011 and Rescorla & Wagner 1972 are not confirmed. Only the ESConv pape
 | EmoWOZ-CS | Labat, Demeester, Hoste, arXiv 2511.21909 (Ghent University, LT3) | arXiv page |
 | Character.AI wellbeing study | arXiv 2506.12605 | search result only |
 | NRC VAD v2 | Mohammad, NRC Valence-Arousal-Dominance Lexicon v2 (v2.1 file used) | saifmohammad.com; citation details not checked |
-| Dynamic MST | Dwivedi & Banerjee, HPEC 2024; ContraMST, FGCS 2025 | given by the user; not read |
-| Dual process | Kahneman 2011; Evans & Stanovich 2013 | memory |
-| Rescorla-Wagner | Rescorla & Wagner 1972 | memory |
+| Dynamic MST | Dwivedi & Banerjee, HPEC 2024; ContraMST, FGCS 2025 | not read |
+| Dual process | Kahneman 2011; Evans & Stanovich 2013 | not checked |
+| Rescorla-Wagner | Rescorla & Wagner 1972 | not checked |

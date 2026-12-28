@@ -308,7 +308,7 @@ def build_remedy(
         if not source_pdf:
             source_pdf = PROJECT_ROOT / "data" / "Materia_medica.pdf"
             if not source_pdf.exists():
-                source_pdf = Path(r"D:\MyStuff\GitHub\MPCS\docs\Materia Medica Samuel Hahnemann.pdf")
+                source_pdf = PROJECT_ROOT.parent / "docs" / "Materia Medica Samuel Hahnemann.pdf"
         parsed_out = parse_pdf_source(source_pdf, source_key=f"parsed_{slug}")
         chunks_file = DATA_DIR / "chunks" / f"{slug}_chunks.jsonl"
         count = extract_remedy_from_parsed(remedy_name, parsed_out, chunks_file)

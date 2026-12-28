@@ -5,7 +5,7 @@ login host, partly dated). Neither is a full access policy.
 
 | Rule or fact | Source |
 |:---|:---|
-| Account must be activated first; log in with `ssh <user>@172.25.1.11` | CSE PDF |
+| Account must be activated first; log in with `ssh <user>@<cluster-host>` | CSE PDF |
 | Shared system: all computation goes through the Slurm queue, none on the login node | both |
 | Partitions limit run time, number of jobs and GPUs; list them with `sinfo` | CSE PDF |
 | PyTorch is in the module `python/3.10.pytorch` | CSE PDF |

@@ -20,13 +20,14 @@ intervention unless an unrecoverable error occurs:
 
 Strictly enforces the machine-wide CPU & resource rules:
   1. Checks CPU load before starting and between stages; waits 60s if load > 60%.
-  2. Acquires and updates D:\\MyStuff\\GitHub\\.heavy-job.lock, deleting it immediately on exit/failure.
+  2. Acquires and updates the heavy-job lock file, deleting it immediately on exit/failure.
   3. Runs a single sequential worker (workers=1) with OLLAMA_NUM_THREAD=6 and OMP_NUM_THREADS=4.
 """
 
 import atexit
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -57,12 +58,12 @@ from lkg.ingest.parse_pdf import (
 from lkg.llm.ollama_client import OllamaClient
 from lkg.viz.graph_viz import export_interactive_html
 
-BOERICKE_PDF = REPO_ROOT / "extraction_KRAG" / "homeopathy-kg" / "data" / "Materia_medica.pdf"
+BOERICKE_PDF = REPO_ROOT / "Extraction_KRAG" / "homeopathy-kg" / "data" / "Materia_medica.pdf"
 HAHNEMANN_PDF = REPO_ROOT / "docs" / "Materia Medica Samuel Hahnemann.pdf"
 PUBMED_JSON = REPO_ROOT / "docs" / "Arnica_and_Belladonna_PubMed_Records.json"
 STATUS_FILE = DATA_DIR / "extracted" / "sequential_pipeline_status.json"
-OLLAMA_EXE = Path(r"D:\MyStuff\Installations\Ollama\ollama.exe")
-OLLAMA_MODELS_DIR = r"D:\MyStuff\Installations\Ollama_Models"
+# Set OLLAMA_EXE if ollama is not on PATH; OLLAMA_MODELS is optional.
+OLLAMA_EXE = os.environ.get("OLLAMA_EXE") or shutil.which("ollama")
 _spawned_ollama_proc: subprocess.Popen | None = None
 
 
@@ -73,10 +74,9 @@ def ensure_ollama_running(client: OllamaClient) -> dict[str, Any]:
     if health.get("status") == "ok":
         return health
 
-    if OLLAMA_EXE.exists():
+    if OLLAMA_EXE and Path(OLLAMA_EXE).exists():
         log_status("init", f"Ollama not running on localhost:11434; starting {OLLAMA_EXE} serve...")
         env = os.environ.copy()
-        env["OLLAMA_MODELS"] = OLLAMA_MODELS_DIR
         env["OLLAMA_NUM_PARALLEL"] = "1"
         env["OMP_NUM_THREADS"] = "6"
         creationflags = 0x00004000 | 0x08000000 if sys.platform == "win32" else 0  # BELOW_NORMAL | CREATE_NO_WINDOW
@@ -153,7 +153,7 @@ def wait_for_cpu_headroom(threshold: float = 60.0) -> float:
 
 
 def update_lock(stage: str) -> None:
-    """Write single-line lock file D:\\MyStuff\\GitHub\\.heavy-job.lock."""
+    """Write single-line lock file the heavy-job lock file."""
     line = (
         f"repo=MPCS/LocalKG | start={time.strftime('%Y-%m-%d %H:%M:%S')} "
         f"| job={stage} | cmd=python LocalKG/experiments/run_sequential_pipeline.py\n"

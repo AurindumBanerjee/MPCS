@@ -7,7 +7,7 @@ from both classical literature (Hahnemann / Boericke) and modern PubMed clinical
 references, and exports an interactive dark-mode graph HTML for each medicine.
 
 Adheres strictly to the machine resource rules:
-  - Checks CPU load and verifies the lock file D:\MyStuff\GitHub\.heavy-job.lock
+  - Checks CPU load and verifies the heavy-job lock file (MPCS_LOCK_PATH, default beside the repository)
   - Uses constrained workers (workers=2, CPU-friendly)
   - Manages the heavy-job lock file cleanly with try/finally
 """
@@ -24,7 +24,8 @@ from lkg.extract.extractor import ExtractionPipeline
 from lkg.llm.ollama_client import OllamaClient
 from lkg.viz.graph_viz import export_interactive_html
 
-LOCK_PATH = Path(r"D:\MyStuff\GitHub\.heavy-job.lock")
+REPO_ROOT = Path(__file__).resolve().parents[3]
+LOCK_PATH = Path(os.environ.get("MPCS_LOCK_PATH") or REPO_ROOT.parent / ".heavy-job.lock")
 
 
 class HeavyJobLock:
@@ -194,9 +195,9 @@ def build_single_remedy_kg(
         extracted_file = pipeline.run_on_chunks_file(chunks_path, limit=limit)
 
         # Merge supplementary PubMed records
-        pubmed_path = Path(r"D:\MyStuff\GitHub\MPCS\docs\Materia_Medica_PubMed_Records.json")
+        pubmed_path = REPO_ROOT / "docs" / "Materia_Medica_PubMed_Records.json"
         if not pubmed_path.exists():
-            pubmed_path = Path(r"D:\MyStuff\GitHub\MPCS\docs\Arnica_and_Belladonna_PubMed_Records.json")
+            pubmed_path = REPO_ROOT / "docs" / "Arnica_and_Belladonna_PubMed_Records.json"
         append_pubmed_literature_to_extracted(remedy_name, pubmed_path, extracted_file)
 
         html_out = DATA_DIR / "extracted" / output_html_name

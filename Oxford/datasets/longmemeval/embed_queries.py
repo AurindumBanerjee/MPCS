@@ -1,5 +1,5 @@
 """
-Embeds the queries and probe texts used by the dense experiments (TogAI env). Kept separate from the
+Embeds the queries and probe texts used by the dense experiments. Kept separate from the
 retrieval scripts because torch and faiss ship clashing OpenMP runtimes and cannot share a process.
 
 Writes processed/lme_queries.npz (LongMemEval subset questions, encoded one at a time and timed) and

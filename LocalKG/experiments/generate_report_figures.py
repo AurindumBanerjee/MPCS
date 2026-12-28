@@ -17,7 +17,7 @@ import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 import numpy as np
 
-FIG_DIR = Path(r"D:\MyStuff\GitHub\MPCS\report\figures")
+FIG_DIR = Path(__file__).resolve().parents[2] / "report" / "figures"
 FIG_DIR.mkdir(parents=True, exist_ok=True)
 
 # Clean academic typography with full Unicode math glyph coverage (DejaVu Sans primary)

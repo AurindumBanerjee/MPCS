@@ -16,7 +16,7 @@ Neo4j graph and Chroma index — but every LLM call goes to **Ollama** instead o
 ## Setup
 
 ```powershell
-conda activate TogAI
+conda activate <your-env>
 pip install -e . pytest          # from LocalKG/
 copy .env.example .env
 

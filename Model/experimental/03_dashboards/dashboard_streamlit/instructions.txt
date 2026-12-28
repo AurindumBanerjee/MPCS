@@ -28,7 +28,7 @@ Or, from the repository root:
 
 Under Anaconda, activate the environment first:
 
-    conda activate TogAI
+    conda activate <your-env>
     pip install streamlit pandas
 
 Verify:

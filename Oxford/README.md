@@ -18,7 +18,7 @@ MPCS is framed as a *support tool* that assists a human supporter, who keeps eve
 | `datasets/intima/` | INTIMA companionship prompts (CC BY 4.0), probe only |
 | `datasets/emowoz_cs/`, `datasets/reddit_companion/` | **not available**: need a form / data-use agreement; READMEs say what to do |
 | `results/RESULTS.md`, `results/figures/` | generated tables and six figures |
-| `manuscript/` | `abstract.md` (generated), `manuscript_draft.md`, `requirements_checklist.md`, `cv_notes.md`, `references_to_verify.md` |
+| `manuscript/` | `abstract.md` (generated), `manuscript_draft.md`, `references_to_verify.md` |
 
 `datasets/*/raw/` is git-ignored (licences differ; LongMemEval is 290 MB).
 
@@ -29,7 +29,7 @@ python Oxford/datasets/locomo/run_experiment.py        # ~10 s
 python Oxford/datasets/longmemeval/run_experiment.py   # ~3 min
 python Oxford/datasets/hri_cues/run_experiment.py      # ~4 min
 python Oxford/datasets/intima/run_experiment.py        # seconds
-# dense experiments (TogAI env: C:/Users/aurin/anaconda3/envs/TogAI/python.exe)
+# dense experiments
 python Oxford/datasets/locomo/run_dense.py
 python Oxford/datasets/longmemeval/embed_subset.py     # ~50 min once, cached
 python Oxford/datasets/longmemeval/embed_queries.py

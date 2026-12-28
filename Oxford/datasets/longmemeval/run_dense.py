@@ -6,7 +6,7 @@ B. Scaling: one pooled memory of up to all 7,930 embedded sessions.
 C. Timing only: exact scan vs HNSW on up to 1,000,000 chunk vectors made by replicating the real ones with
    small noise. No recall is claimed for C.
 
-Run order (TogAI env): embed_subset.py, embed_queries.py, then this script (it does not load torch).
+Run order: embed_subset.py, embed_queries.py, then this script (it does not load torch).
 Every system sees the same truncated session text (at most 6 chunks, about 1,000 words).
 """
 

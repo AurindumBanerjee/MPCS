@@ -1,6 +1,6 @@
 """
 Embeds the LongMemEval answerable questions left out of the first subset, and their haystack sessions
-(TogAI env). Same chunking and model as embed_subset.py. Writes processed/lme_rep_shard_*.npz and
+Same chunking and model as embed_subset.py. Writes processed/lme_rep_shard_*.npz and
 lme_rep_queries.npz, leaving the first run's files untouched. Resumable.
 """
 

@@ -1,6 +1,6 @@
 """
 Dense and hybrid retrieval on top of memlib, plus routing between the lexical fast path and the
-dense slow path. Run with the TogAI conda environment (faiss is used for the HNSW baseline).
+dense slow path. faiss is used for the HNSW baseline.
 
 Cost model. A dense query needs the query encoder (about 35 ms for bge-small on this CPU, measured per
 query and added to every dense system). The lexical concept-graph path needs no model at all. That is

@@ -3,7 +3,7 @@
 import os
 from pathlib import Path
 
-OUT_FILE = Path(r"D:\MyStuff\GitHub\MPCS\docs\MPCS_Comprehensive_Project_Breakdown.html")
+OUT_FILE = Path(__file__).resolve().parents[2] / "docs" / "MPCS_Comprehensive_Project_Breakdown.html"
 
 def build_html():
     return """<!DOCTYPE html>
@@ -584,7 +584,7 @@ def build_html():
     <div class="cover-meta">
       <span><strong>Project:</strong> MPCS / LocalKG</span>
       <span><strong>Authors:</strong> Aurin &amp; DeepMind Advanced Agentic Coding</span>
-      <span><strong>Repository:</strong> <code>d:\MyStuff\GitHub\MPCS</code></span>
+      <span><strong>Repository:</strong> <code>MPCS</code></span>
       <span><strong>Date:</strong> October 2026</span>
       <span><strong>Scope:</strong> Theoretical Primer → 9 Model Generations → LocalKG Knowledge Graph</span>
     </div>

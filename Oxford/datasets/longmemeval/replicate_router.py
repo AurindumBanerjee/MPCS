@@ -4,7 +4,7 @@ Replicates the learned-router result (see REPLICATION_PROTOCOL.md).
 Confirmatory: router frozen on the original 50 tuning questions, scored on the 320 answerable questions that
 were never in the first subset. Exploratory: many tune/test splits on LongMemEval and LoCoMo.
 
-Run (TogAI env) after embed_replication.py:  python Oxford/datasets/longmemeval/replicate_router.py
+Run after embed_replication.py:  python Oxford/datasets/longmemeval/replicate_router.py
 """
 
 from __future__ import annotations

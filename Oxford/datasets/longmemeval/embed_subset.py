@@ -1,12 +1,12 @@
 """
-Embeds a fixed subset of LongMemEval-S for the dense experiments (run with the TogAI env).
+Embeds a fixed subset of LongMemEval-S for the dense experiments.
 
 Subset (seed 0): all 30 abstention questions plus 150 answerable ones. Their haystack sessions are
 split into chunks of about 170 words (whole turns, at most 6 chunks per session, so the first ~1,000
 words), embedded with bge-small-en-v1.5, and cached in processed/. Every system in the dense experiment,
 lexical ones included, sees the same truncated session text.
 
-Run:  C:/Users/aurin/anaconda3/envs/TogAI/python.exe Oxford/datasets/longmemeval/embed_subset.py
+Run:  python Oxford/datasets/longmemeval/embed_subset.py
 Resumable: finished shards are skipped.
 """
 

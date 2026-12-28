@@ -6,8 +6,9 @@ Purely showcases the Knowledge Graph, its entities, relationships, quotes, and t
 import json
 from pathlib import Path
 
-DATA_DIR = Path(r"D:\MyStuff\GitHub\MPCS\LocalKG\data\extracted")
-DOCS_DIR = Path(r"D:\MyStuff\GitHub\MPCS\docs")
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DATA_DIR = REPO_ROOT / "LocalKG" / "data" / "extracted"
+DOCS_DIR = REPO_ROOT / "docs"
 
 def build_pure_kg_html(graph_data: dict, remedy_title: str, remedy_subtitle: str) -> str:
     # Ensure remedy node metadata is clean

@@ -9,7 +9,7 @@
 #
 # Under Anaconda, activate the environment first:
 #
-#     conda activate TogAI
+#     conda activate <your-env>
 #     pip install -r requirements.txt
 
 # Dashboard B — Streamlit  (dashboard_streamlit/)

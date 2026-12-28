@@ -1,6 +1,6 @@
 """
 Runs the parameter learner on LoCoMo and LongMemEval (see LEARNER_PROTOCOL.md).
-TogAI env, from the repository root:  python Oxford/learn_parameters.py
+From the repository root:  python Oxford/learn_parameters.py
 """
 
 from __future__ import annotations

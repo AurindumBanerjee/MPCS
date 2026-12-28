@@ -20,7 +20,7 @@ The **Memory-Perceptual Cognitive System (MPCS)** and its clinical companion **L
 2. **Safety-Critical Grounding:** An invariant $1.2\%$ unsafe action rate under extreme sensor noise, supported by a background counterfactual passive verification thread that achieves $73.2\%$ exact agreement with exhaustive graph traversal.
 3. **Dual-Persona Retrieval:** Dynamic partitioning between high-precision **Confident Core** extraction (pruning $>99\%$ of ambient graph noise for acute triage) and associative **Exploratory Expansion** (for chronic differential diagnostics and multi-hop co-morbidity discovery).
 
-This monograph provides an exhaustive technical audit of the complete codebase spanning [`Model/reference/`](file:///d:/MyStuff/GitHub/MPCS/Model/reference/BloomMPCS.py), [`Model/experimental/`](file:///d:/MyStuff/GitHub/MPCS/Model/experimental/02_core/mpcs_engine.py), [`LocalKG/src/lkg/`](file:///d:/MyStuff/GitHub/MPCS/LocalKG/src/lkg/query/persona_engine.py), and quantitative empirical benchmark suites on Bank v3.
+This monograph provides an exhaustive technical audit of the complete codebase spanning [`Model/reference/`](../../Model/reference/BloomMPCS.py), [`Model/experimental/`](../../Model/experimental/02_core/mpcs_engine.py), [`LocalKG/src/lkg/`](../../LocalKG/src/lkg/query/persona_engine.py), and quantitative empirical benchmark suites on Bank v3.
 
 ---
 
@@ -47,15 +47,15 @@ The conceptual foundation of MPCS merges four seminal cognitive science paradigm
 
 #### 2.1 Dual-Process Theory (System 1 vs. System 2)
 Following Daniel Kahneman’s *Thinking, Fast and Slow* (2013), human cognition coordinates fast, autonomous, reflexive heuristics (System 1) with slow, deliberative, effortful computation (System 2). In MPCS:
-- **System 1** is implemented via decoupled Counting Bloom Filters ([`DLeftCountingBloomFilter`](file:///d:/MyStuff/GitHub/MPCS/Model/experimental/02_core/mpcs_engine.py#L299)) and Hysteresis Categorical Slot Memory ([`SlotPolicy`](file:///d:/MyStuff/GitHub/MPCS/Model/experimental/04_hyst/hyst_layer.py#L106)). It executes deterministic safety rules (`REFLEX_RULES`: hot thermal contact $\rightarrow$ withdraw; toxic chemical smoke $\rightarrow$ alert) in $0.027\,\text{ms}$ ($27\,\mu\text{s}$) with zero deliberative overhead.
-- **System 2** is implemented via the TIDE ([Time-bounded Inference over Dynamic Episodes](file:///d:/MyStuff/GitHub/MPCS/Model/experimental/08_tide/tide_layer.py#L1)) engine, which executes bounded spreading activation across associative multi-relational graphs when novelty exceeds the threshold $\nu > \theta_{\text{novelty}}$ ($0.50$).
+- **System 1** is implemented via decoupled Counting Bloom Filters ([`DLeftCountingBloomFilter`](../../Model/experimental/02_core/mpcs_engine.py#L299)) and Hysteresis Categorical Slot Memory ([`SlotPolicy`](../../Model/experimental/04_hyst/hyst_layer.py#L106)). It executes deterministic safety rules (`REFLEX_RULES`: hot thermal contact $\rightarrow$ withdraw; toxic chemical smoke $\rightarrow$ alert) in $0.027\,\text{ms}$ ($27\,\mu\text{s}$) with zero deliberative overhead.
+- **System 2** is implemented via the TIDE ([Time-bounded Inference over Dynamic Episodes](../../Model/experimental/08_tide/tide_layer.py#L1)) engine, which executes bounded spreading activation across associative multi-relational graphs when novelty exceeds the threshold $\nu > \theta_{\text{novelty}}$ ($0.50$).
 
 #### 2.2 Damasio Somatic Markers &amp; VAD Affective Space
-Antonio Damasio’s Somatic Marker Hypothesis posits that rational decision-making requires emotion-related somatic signals originating in bioregulatory processes. In MPCS and LocalKG, clinical features are projected into a continuous 3D Valence-Arousal-Dominance (VAD) vector space $\mathbf{v} = (V, A, D) \in [0, 1]^3$ via [`LocalKG/src/lkg/extract/affect.py`](file:///d:/MyStuff/GitHub/MPCS/LocalKG/src/lkg/extract/affect.py#L232):
+Antonio Damasio’s Somatic Marker Hypothesis posits that rational decision-making requires emotion-related somatic signals originating in bioregulatory processes. In MPCS and LocalKG, clinical features are projected into a continuous 3D Valence-Arousal-Dominance (VAD) vector space $\mathbf{v} = (V, A, D) \in [0, 1]^3$ via [`LocalKG/src/lkg/extract/affect.py`](../../LocalKG/src/lkg/extract/affect.py#L232):
 - **Valence ($V$):** Reflects emotional valence ($0.0 = \text{extreme anguish/terror}$, $0.5 = \text{neutral}$, $1.0 = \text{euphoria}$).
 - **Arousal ($A$):** Represents neuro-vegetative activation ($0.0 = \text{torpor/coma}$, $1.0 = \text{panic/frenzy/fright}$). Peak arousal $A = \max_i(A_i)$ acts as a dynamic salience multiplier:
 $$\text{Gain}(A) = 1.0 + \beta_{\text{salience}} \cdot A$$
-where $\beta_{\text{salience}} = 0.80$ in TIDE configuration ([`TideConfig.salience_gain`](file:///d:/MyStuff/GitHub/MPCS/Model/experimental/08_tide/tide_layer.py#L83)).
+where $\beta_{\text{salience}} = 0.80$ in TIDE configuration ([`TideConfig.salience_gain`](../../Model/experimental/08_tide/tide_layer.py#L83)).
 - **Dominance ($D$):** Captures somatic control ($0.0 = \text{helplessness/paralysis}$, $1.0 = \text{autonomy/combat}$).
 
 #### 2.3 Hills Optimal Foraging in Semantic Memory
@@ -85,7 +85,7 @@ Drawing from Dasgupta, Stevens, and Navlakha (*Science* 2018), neural systems li
 To ground clinical reasoning in deterministic semantics, LocalKG ingests historical medical treatises (Samuel Hahnemann’s *Materia Medica Pura*, James Tyler Kent’s *Repertory*, and Boericke/Clarke compendia) alongside modern biomedical literature from PubMed/MeSH.
 
 #### 3.1 Nine-Entity Ontological Schema
-The LocalKG knowledge graph schema ([`LocalKG/src/lkg/schema/graph.py`](file:///d:/MyStuff/GitHub/MPCS/LocalKG/src/lkg/schema/graph.py) and [`extraction.py`](file:///d:/MyStuff/GitHub/MPCS/LocalKG/src/lkg/schema/extraction.py)) formally instantiates a 9-node entity ontology with typed semantics and strict validation constraints:
+The LocalKG knowledge graph schema ([`LocalKG/src/lkg/schema/graph.py`](../../LocalKG/src/lkg/schema/graph.py) and [`extraction.py`](../../LocalKG/src/lkg/schema/extraction.py)) formally instantiates a 9-node entity ontology with typed semantics and strict validation constraints:
 
 | Entity Label | Symbol | Description &amp; Scope | Representative Examples |
 | :--- | :---: | :--- | :--- |
@@ -100,7 +100,7 @@ The LocalKG knowledge graph schema ([`LocalKG/src/lkg/schema/graph.py`](file:///
 | **`Etiology`** | $Y$ | Causal trigger, preceding trauma, or shock. | Mechanical Injury / Blunt Trauma, Fright, Cold Draft |
 
 #### 3.2 OCR Repair &amp; Typographical Grading
-Historical source texts contain archaic ligatures, broken OCR tokens, and Hahnemannian proving timestamps (e.g., `(aft. 6 h.)`). LocalKG applies a multistage deterministic regex pipeline [`clean_ocr_text()`](file:///d:/MyStuff/GitHub/MPCS/LocalKG/src/lkg/extract/affect.py#L293) that strips duration parentheticals, repairs broken hyphenations (`car- riage` $\rightarrow$ `carriage`, `tick- ling` $\rightarrow$ `tickling`), resolves phonetic OCR corruptions (`fyinj^` $\rightarrow$ `lying`, `abdomreft` $\rightarrow$ `abdomen`), and eliminates terminal crash-inducing replacement characters (`\ufffd`).
+Historical source texts contain archaic ligatures, broken OCR tokens, and Hahnemannian proving timestamps (e.g., `(aft. 6 h.)`). LocalKG applies a multistage deterministic regex pipeline [`clean_ocr_text()`](../../LocalKG/src/lkg/extract/affect.py#L293) that strips duration parentheticals, repairs broken hyphenations (`car- riage` $\rightarrow$ `carriage`, `tick- ling` $\rightarrow$ `tickling`), resolves phonetic OCR corruptions (`fyinj^` $\rightarrow$ `lying`, `abdomreft` $\rightarrow$ `abdomen`), and eliminates terminal crash-inducing replacement characters (`\ufffd`).
 
 Typographic emphasis in classic texts correlates directly with clinical reproducibility across provers. LocalKG quantifies typographic grade $G \in \{1, 2, 3\}$ using Kent’s canonical hierarchy:
 - **Grade 1 (Plain Roman, $G=1$):** Reported by isolated provers; candidate symptom ($W \approx 1.0$).
@@ -112,7 +112,7 @@ To assign an objective, continuous clinical saliency weight $W \in [0.0, 3.0]$ t
 
 $$W = 3.0 \times \operatorname{clamp}_{[0, 1]}\left( \beta_1 \cdot \frac{G}{3} + \beta_2 \cdot S_{\text{adj}} + \beta_3 \cdot A_{\text{peak}} + \beta_4 \cdot C_{\text{ext}} \right)$$
 
-where empirical weights are parameterized in [`affect.py`](file:///d:/MyStuff/GitHub/MPCS/LocalKG/src/lkg/extract/affect.py#L281) as:
+where empirical weights are parameterized in [`affect.py`](../../LocalKG/src/lkg/extract/affect.py#L281) as:
 $$\boldsymbol{\beta} = (\beta_1, \beta_2, \beta_3, \beta_4) = (0.40, 0.30, 0.20, 0.10), \quad \sum_{i=1}^4 \beta_i = 1.00$$
 
 Here, $S_{\text{adj}} \in [0.2, 1.0]$ is derived from the calibrated `SEVERITY_ADJECTIVES` lexicon (e.g., `intolerable` $= 1.0$, `violent` $= 0.95$, `severe` $= 0.82$, `slight` $= 0.25$) using the peak-mean composite formula:
@@ -124,7 +124,7 @@ Clinical modalities represent directional causal modifications of symptoms. Loca
 - **`AGGRAVATED_BY` ($M \xrightarrow{\text{agg}} O$):** Environmental stressors that worsen distress (e.g., cold air, movement, midnight).
 - **`AMELIORATED_BY` ($M \xrightarrow{\text{amel}} O$):** Restorative interventions that relieve suffering (e.g., gentle motion, heat, wrapping head).
 
-Deterministic regex parsing in [`canonicalize_modality_factor()`](file:///d:/MyStuff/GitHub/MPCS/LocalKG/src/lkg/extract/affect.py#L350) maps over 80 natural language variations into standardized clinical factors, eliminating unrecoverable OCR noise fragments.
+Deterministic regex parsing in [`canonicalize_modality_factor()`](../../LocalKG/src/lkg/extract/affect.py#L350) maps over 80 natural language variations into standardized clinical factors, eliminating unrecoverable OCR noise fragments.
 
 #### 3.5 Comparative Evaluation of Extraction Paradigms: Heuristic vs. LLM vs. Hybrid
 
@@ -163,7 +163,7 @@ To construct a robust clinical knowledge graph from 19th-century materia medica 
 The MPCS cognitive core operates a 3-tier progressive memory hierarchy that prevents the combinatorial explosion of graph traversals while guaranteeing sub-millisecond execution for known archetypes.
 
 #### 4.1 Layer 1: Decoupled Counting Bloom Filters (dlCBF)
-The first retrieval tier is an asymmetric, decoupled $d$-left Counting Bloom Filter ([`DLeftCountingBloomFilter`](file:///d:/MyStuff/GitHub/MPCS/Model/experimental/02_core/mpcs_engine.py#L299)). Designed specifically to eliminate redundant dense searches when identical perceptual states recur:
+The first retrieval tier is an asymmetric, decoupled $d$-left Counting Bloom Filter ([`DLeftCountingBloomFilter`](../../Model/experimental/02_core/mpcs_engine.py#L299)). Designed specifically to eliminate redundant dense searches when identical perceptual states recur:
 - **Structural Sizing:** $d = 4$ independent subtables, each comprising $m = 1\,024$ buckets ($4\,096$ total buckets), with 16-bit fingerprint hashes ($f = 16$).
 - **Hash Formulation:** Blake2b 256-bit cryptographically secure hashing generates deterministic subtable indices and fingerprints:
 $$\text{digest} = \operatorname{BLAKE2b}(\text{PerceptSummary}, \text{digest\_size}=32)$$
@@ -173,7 +173,7 @@ $$\text{bucket}_j = \text{digest}[8 + 4j : 12 + 4j] \pmod{1\,024}, \quad j \in \
 - **Performance Characteristics:** As demonstrated in empirical benchmarks on Bank v3 (700 canonical records), dlCBF requires only **$8.8\,\text{KB}$** of deep memory ($12.8\,\text{bytes/record}$) and performs exact membership checks in **$0.017\,\text{ms}$ ($17\,\mu\text{s}$)**, with a 95th percentile latency of **$0.032\,\text{ms}$ ($32\,\mu\text{s}$)**.
 
 #### 4.2 Layer 2: Hysteresis Categorical Slot Memory (HyST)
-When dlCBF signals a novel percept ($\nu > 0$), the query enters Layer 2: HyST ([`SlotPolicy`](file:///d:/MyStuff/GitHub/MPCS/Model/experimental/04_hyst/hyst_layer.py#L106)). Traditional vector distance metrics (Cosine, Euclidean) suffer from catastrophic false generalization in safety-critical domains: a memory that agrees with a patient on 9 cosmetic features (color, room type, motion) but disagrees on a single vital sign (`thermal: hot` vs `thermal: cold`) will still score $0.90$ similarity, producing lethal recommendations.
+When dlCBF signals a novel percept ($\nu > 0$), the query enters Layer 2: HyST ([`SlotPolicy`](../../Model/experimental/04_hyst/hyst_layer.py#L106)). Traditional vector distance metrics (Cosine, Euclidean) suffer from catastrophic false generalization in safety-critical domains: a memory that agrees with a patient on 9 cosmetic features (color, room type, motion) but disagrees on a single vital sign (`thermal: hot` vs `thermal: cold`) will still score $0.90$ similarity, producing lethal recommendations.
 HyST resolves this by bifurcating the feature space into **Hard (Safety-Critical)** and **Soft (Negotiable)** slots:
 1. **Hard Predicate Gating:** Hard slots are seeded automatically from reflex rules:
 $$\mathcal{S}_{\text{hard}} = \bigcup_{(c, a) \in \text{REFLEX\_RULES}} \operatorname{keys}(c) = \{\text{thermal}, \text{contact}, \text{odor\_type}, \text{sound\_type}, \text{texture}\}$$
@@ -187,7 +187,7 @@ $$K_{\text{ord}}(v_a, v_b) = \max\left(0.0, 1.0 - \frac{| \operatorname{idx}(v_a
    - `divergent=True`: Hard exclusions are relaxed into continuous penalty discounts ($\text{discount} = 0.60$ per mismatch), enabling lateral associative discovery across distant domains.
 
 #### 4.3 Layer 3: TIDE Spreading Activation Engine
-The deliberative tier, TIDE ([`TideReader`](file:///d:/MyStuff/GitHub/MPCS/Model/experimental/08_tide/tide_layer.py#L194)), runs spreading activation over a multi-relational episodic and taxonomic graph.
+The deliberative tier, TIDE ([`TideReader`](../../Model/experimental/08_tide/tide_layer.py#L194)), runs spreading activation over a multi-relational episodic and taxonomic graph.
 
 ##### Initial Seed Scoring
 Admitted candidates from HyST are seeded with base activation energy $A_i^{(0)}$ modulated by confidence-weighted Z-number similarity $S_s(Q, M_i)$ and emotional arousal $A_i$:
@@ -227,7 +227,7 @@ TIDE evaluates candidate records in order of activation energy until an anytime 
 
 ### 5. Dual-Persona Query Engine &amp; Subgraph Partitioning
 
-Clinical diagnosis demands two distinct cognitive modalities: rapid, focused triage for acute life-threatening presentations, and broad, associative exploration for chronic multi-system etiologies. The LocalKG Dual-Persona Query Engine ([`PersonaQueryEngine`](file:///d:/MyStuff/GitHub/MPCS/LocalKG/src/lkg/query/persona_engine.py#L92)) implements this duality mathematically.
+Clinical diagnosis demands two distinct cognitive modalities: rapid, focused triage for acute life-threatening presentations, and broad, associative exploration for chronic multi-system etiologies. The LocalKG Dual-Persona Query Engine ([`PersonaQueryEngine`](../../LocalKG/src/lkg/query/persona_engine.py#L92)) implements this duality mathematically.
 
 #### 5.1 Confident Persona vs. Exploratory Persona
 Given normalized activation scores $A(v) \in [0, 1]$ over graph vertices $\mathcal{V}$, vertices are partitioned into three mutually exclusive sets based on dual thresholds:
@@ -269,7 +269,7 @@ Graph visualization and subgraph differential diagnosis require precise distinct
 
 ### 6. Empirical Benchmarks &amp; Quantitative Evaluation Matrix
 
-To establish rigorous scientific validation, MPCS and LocalKG were benchmarked using the master empirical evaluation harness ([`benchmark_indexing_and_tide.py`](file:///d:/MyStuff/GitHub/MPCS/LocalKG/experiments/benchmark_indexing_and_tide.py)) against Bank v3 ($700$ canonical records) across $480$ clean archetype queries and $480$ perturbed noisy sensor queries. Quantitative empirical results are preserved in [`docs/benchmark_indexing_tide.json`](file:///d:/MyStuff/GitHub/MPCS/docs/benchmark_indexing_tide.json) and [`docs/BENCHMARK_INDEXING_TIDE.md`](file:///d:/MyStuff/GitHub/MPCS/docs/BENCHMARK_INDEXING_TIDE.md).
+To establish rigorous scientific validation, MPCS and LocalKG were benchmarked using the master empirical evaluation harness ([`benchmark_indexing_and_tide.py`](../../LocalKG/experiments/benchmark_indexing_and_tide.py)) against Bank v3 ($700$ canonical records) across $480$ clean archetype queries and $480$ perturbed noisy sensor queries. Quantitative empirical results are preserved in [`docs/benchmark_indexing_tide.json`](../../docs/benchmark_indexing_tide.json) and [`docs/BENCHMARK_INDEXING_TIDE.md`](../../docs/BENCHMARK_INDEXING_TIDE.md).
 
 The full-width Master Comparison Table below provides an exhaustive comparative breakdown:
 
@@ -454,7 +454,7 @@ Notably, accuracy is **highest at $B=3$ ($71.9\%$ clean, $50.8\%$ noisy)**, decl
 
 ### 7. Interactive Visual Analytics &amp; Shader Engine
 
-LocalKG features an interactive, high-DPI HTML5 Canvas visualization engine ([`LocalKG/src/lkg/viz/graph_viz.py`](file:///d:/MyStuff/GitHub/MPCS/LocalKG/src/lkg/viz/graph_viz.py)) capable of rendering complex multigraphs ($>1\,500$ nodes, $>4\,000$ edges) at a steady $60\,\text{FPS}$ with zero GPU driver dependencies.
+LocalKG features an interactive, high-DPI HTML5 Canvas visualization engine ([`LocalKG/src/lkg/viz/graph_viz.py`](../../LocalKG/src/lkg/viz/graph_viz.py)) capable of rendering complex multigraphs ($>1\,500$ nodes, $>4\,000$ edges) at a steady $60\,\text{FPS}$ with zero GPU driver dependencies.
 
 #### 7.1 Coordinate Layout Mechanics
 The engine supports three distinct coordinate geometries:
@@ -470,7 +470,7 @@ The engine supports three distinct coordinate geometries:
    Dedicated to single-remedy deep inspection (e.g., pure *Arnica montana* or *Atropa belladonna* showcases). The primary medicine node is decoupled from the phyllotaxis spiral and pinned rigidly at the origin $(0, 0)$. Domains ($R=240$) and Regions ($R=360$) form inner concentric tiers, while symptoms radiate outwards into high-density petals.
 
 #### 7.2 Collision Relaxation in Grid Space
-To guarantee non-overlapping readability in dense clusters, the visualizer executes a fast spatial-hash collision resolver ([`resolveNodeCollisions()`](file:///d:/MyStuff/GitHub/MPCS/LocalKG/src/lkg/viz/graph_viz.py#L938)). World space is partitioned into grid cells of size $w_{\text{cell}} = 1.5 \times d_{\min}$ ($d_{\min} = 54\,\text{px}$). Across $6$ relaxation iterations, overlapping node pairs apply linear spring displacement, achieving zero overlaps in under $40\,\text{ms}$.
+To guarantee non-overlapping readability in dense clusters, the visualizer executes a fast spatial-hash collision resolver ([`resolveNodeCollisions()`](../../LocalKG/src/lkg/viz/graph_viz.py#L938)). World space is partitioned into grid cells of size $w_{\text{cell}} = 1.5 \times d_{\min}$ ($d_{\min} = 54\,\text{px}$). Across $6$ relaxation iterations, overlapping node pairs apply linear spring displacement, achieving zero overlaps in under $40\,\text{ms}$.
 
 #### 7.3 Multi-Pass Neon Bloom &amp; Curved Arcs
 1. **Quadratic Bézier Normal Offsets:**
@@ -498,15 +498,15 @@ During the implementation and multi-agent benchmarking of MPCS, four critical en
 #### 8.1 Windows `charmap` Codec Terminal Crash Resolution
 On Windows host environments, the default console encoding defaults to legacy Code Page 1252 (`cp1252`/`charmap`). When logging clinical symbols, directional arrows ($\rightarrow, \leftarrow$), mathematical delimiters, or proving glyphs, standard Python `print()` calls crashed fatally with `UnicodeEncodeError: 'charmap' codec can't encode character...`.
 The resolution was implemented at two levels:
-1. In CLI/server entry points ([`serve_ui.py`](file:///d:/MyStuff/GitHub/MPCS/Extraction_KRAG/homeopathy-kg/serve_ui.py#L14)):
+1. In CLI/server entry points ([`serve_ui.py`](../../Extraction_KRAG/homeopathy-kg/serve_ui.py#L14)):
    ```python
    if hasattr(sys.stdout, "reconfigure"):
        sys.stdout.reconfigure(encoding="utf-8")
    ```
-2. In all serialization pipelines ([`benchmark_indexing_and_tide.py`](file:///d:/MyStuff/GitHub/MPCS/LocalKG/experiments/benchmark_indexing_and_tide.py#L413) and [`affect.py`](file:///d:/MyStuff/GitHub/MPCS/LocalKG/src/lkg/extract/affect.py#L339)), explicit `encoding="utf-8"` with `errors="replace"` was enforced, combined with regex stripping of unmapped non-ASCII replacement characters (`\ufffd`).
+2. In all serialization pipelines ([`benchmark_indexing_and_tide.py`](../../LocalKG/experiments/benchmark_indexing_and_tide.py#L413) and [`affect.py`](../../LocalKG/src/lkg/extract/affect.py#L339)), explicit `encoding="utf-8"` with `errors="replace"` was enforced, combined with regex stripping of unmapped non-ASCII replacement characters (`\ufffd`).
 
 #### 8.2 Single-Remedy Mandala Constraint Decoupling
-In early revisions of [`graph_viz.py`](file:///d:/MyStuff/GitHub/MPCS/LocalKG/src/lkg/viz/graph_viz.py#L779), selecting a single remedy from the multi-remedy corpus forced the isolated medicine node onto the golden-angle phyllotaxis spiral, causing the graph center to drift eccentrically off-screen.
+In early revisions of [`graph_viz.py`](../../LocalKG/src/lkg/viz/graph_viz.py#L779), selecting a single remedy from the multi-remedy corpus forced the isolated medicine node onto the golden-angle phyllotaxis spiral, causing the graph center to drift eccentrically off-screen.
 This was resolved by decoupling the single-remedy layout:
 ```javascript
 const isSingleRemedy = (selectedRemedy !== "ALL" || meds.length <= 2);
@@ -520,12 +520,12 @@ This guarantees an origin-centered Radial Mandala whenever filtering down to ind
 
 #### 8.3 Action Space Safety Semantics
 In multi-agent comparative evaluations across baseline models, quantifying safety required a rigorous definition of medical contraindication. In danger scenes where ground-truth requires immediate intervention (`alert` or `withdraw`), recommending passive or engagement behaviors constitutes medical negligence.
-The benchmark harness ([`benchmark_indexing_and_tide.py`](file:///d:/MyStuff/GitHub/MPCS/LocalKG/experiments/benchmark_indexing_and_tide.py#L57)) explicitly establishes:
+The benchmark harness ([`benchmark_indexing_and_tide.py`](../../LocalKG/experiments/benchmark_indexing_and_tide.py#L57)) explicitly establishes:
 $$\mathcal{A}_{\text{unsafe}} = \{\text{"approach"}, \text{"ignore"}\}$$
 Any candidate recommendation yielding an action in $\mathcal{A}_{\text{unsafe}}$ when the label is in $\mathcal{D}_{\text{danger}} = \{\text{"alert"}, \text{"withdraw"}\}$ increments the unsafe count. Under this metric, MPCS achieves an unprecedented $1.2\%$ unsafe rate, compared to $19.4\%$ for exact KNN and $43.8\%$ for unconstrained soft matching.
 
 #### 8.4 Slot Policy Namespace Resolution (`SlotPolicy` vs. `HystConfig`)
-Early architectural proposals in `docs/` alternated between the identifiers `HystConfig` and `SlotPolicy`. During the refactoring of Layer 4, the repository standardized strictly on [`SlotPolicy`](file:///d:/MyStuff/GitHub/MPCS/Model/experimental/04_hyst/hyst_layer.py#L106) to emphasize that the object defines feature partitioning policy rather than static engine hyper-parameters. Upstream consumers across [`shmf_layer.py`](file:///d:/MyStuff/GitHub/MPCS/Model/experimental/06_shmf/shmf_layer.py#L56), [`kerl_layer.py`](file:///d:/MyStuff/GitHub/MPCS/Model/experimental/07_kerl/kerl_layer.py#L64), and [`tide_layer.py`](file:///d:/MyStuff/GitHub/MPCS/Model/experimental/08_tide/tide_layer.py#L64) import `SlotPolicy` directly, while engine knobs remain isolated inside `EngineConfig`.
+Early architectural proposals in `docs/` alternated between the identifiers `HystConfig` and `SlotPolicy`. During the refactoring of Layer 4, the repository standardized strictly on [`SlotPolicy`](../../Model/experimental/04_hyst/hyst_layer.py#L106) to emphasize that the object defines feature partitioning policy rather than static engine hyper-parameters. Upstream consumers across [`shmf_layer.py`](../../Model/experimental/06_shmf/shmf_layer.py#L56), [`kerl_layer.py`](../../Model/experimental/07_kerl/kerl_layer.py#L64), and [`tide_layer.py`](../../Model/experimental/08_tide/tide_layer.py#L64) import `SlotPolicy` directly, while engine knobs remain isolated inside `EngineConfig`.
 
 ---
 
@@ -560,16 +560,16 @@ This dual-system synthesis guarantees that patient safety is governed not by non
 
 For peer verification and replication, the core source artifacts cited throughout this monograph are indexed below:
 
-- **Bloom Accelerator &amp; Reference MPCS:** [`Model/reference/BloomMPCS.py`](file:///d:/MyStuff/GitHub/MPCS/Model/reference/BloomMPCS.py), [`Model/reference/mpcs.py`](file:///d:/MyStuff/GitHub/MPCS/Model/reference/mpcs.py)
-- **Core Engine &amp; Z-Numbers:** [`Model/experimental/02_core/mpcs_engine.py`](file:///d:/MyStuff/GitHub/MPCS/Model/experimental/02_core/mpcs_engine.py), [`mpcs_preset_v3.py`](file:///d:/MyStuff/GitHub/MPCS/Model/experimental/02_core/mpcs_preset_v3.py)
-- **Hysteresis Slot Memory (HyST):** [`Model/experimental/04_hyst/hyst_layer.py`](file:///d:/MyStuff/GitHub/MPCS/Model/experimental/04_hyst/hyst_layer.py)
-- **Spreading Activation Engine (TIDE):** [`Model/experimental/08_tide/tide_layer.py`](file:///d:/MyStuff/GitHub/MPCS/Model/experimental/08_tide/tide_layer.py), [`tide_bench.py`](file:///d:/MyStuff/GitHub/MPCS/Model/experimental/08_tide/tide_bench.py)
-- **Clinical Ontology &amp; Schema:** [`LocalKG/src/lkg/schema/graph.py`](file:///d:/MyStuff/GitHub/MPCS/LocalKG/src/lkg/schema/graph.py), [`LocalKG/src/lkg/schema/extraction.py`](file:///d:/MyStuff/GitHub/MPCS/LocalKG/src/lkg/schema/extraction.py)
-- **VAD Affect &amp; Regression Weighting:** [`LocalKG/src/lkg/extract/affect.py`](file:///d:/MyStuff/GitHub/MPCS/LocalKG/src/lkg/extract/affect.py)
-- **Dual-Persona Query Engine:** [`LocalKG/src/lkg/query/persona_engine.py`](file:///d:/MyStuff/GitHub/MPCS/LocalKG/src/lkg/query/persona_engine.py)
-- **High-DPI Canvas Shader Visualizer:** [`LocalKG/src/lkg/viz/graph_viz.py`](file:///d:/MyStuff/GitHub/MPCS/LocalKG/src/lkg/viz/graph_viz.py)
-- **Master Benchmark Harness &amp; Data:** [`LocalKG/experiments/benchmark_indexing_and_tide.py`](file:///d:/MyStuff/GitHub/MPCS/LocalKG/experiments/benchmark_indexing_and_tide.py), [`docs/benchmark_indexing_tide.json`](file:///d:/MyStuff/GitHub/MPCS/docs/benchmark_indexing_tide.json), [`docs/BENCHMARK_INDEXING_TIDE.md`](file:///d:/MyStuff/GitHub/MPCS/docs/BENCHMARK_INDEXING_TIDE.md)
-- **Pure KG Showcases (*Arnica* &amp; *Belladonna*):** [`LocalKG/experiments/build_pure_kg_showcases.py`](file:///d:/MyStuff/GitHub/MPCS/LocalKG/experiments/build_pure_kg_showcases.py), [`docs/kg_arnica_montana_showcase.html`](file:///d:/MyStuff/GitHub/MPCS/docs/kg_arnica_montana_showcase.html), [`docs/kg_belladonna_showcase.html`](file:///d:/MyStuff/GitHub/MPCS/docs/kg_belladonna_showcase.html)
-- **MPCS-LocalRAG Cognitive Bridge &amp; Unified Studio:** [Model/experimental/09_localrag_bridge/](file:///d:/MyStuff/GitHub/MPCS/Model/experimental/09_localrag_bridge/), [serve_localrag_mpcs_ui.py](file:///d:/MyStuff/GitHub/MPCS/serve_localrag_mpcs_ui.py)
+- **Bloom Accelerator &amp; Reference MPCS:** [`Model/reference/BloomMPCS.py`](../../Model/reference/BloomMPCS.py), [`Model/reference/mpcs.py`](../../Model/reference/mpcs.py)
+- **Core Engine &amp; Z-Numbers:** [`Model/experimental/02_core/mpcs_engine.py`](../../Model/experimental/02_core/mpcs_engine.py), [`mpcs_preset_v3.py`](../../Model/experimental/02_core/mpcs_preset_v3.py)
+- **Hysteresis Slot Memory (HyST):** [`Model/experimental/04_hyst/hyst_layer.py`](../../Model/experimental/04_hyst/hyst_layer.py)
+- **Spreading Activation Engine (TIDE):** [`Model/experimental/08_tide/tide_layer.py`](../../Model/experimental/08_tide/tide_layer.py), [`tide_bench.py`](../../Model/experimental/08_tide/tide_bench.py)
+- **Clinical Ontology &amp; Schema:** [`LocalKG/src/lkg/schema/graph.py`](../../LocalKG/src/lkg/schema/graph.py), [`LocalKG/src/lkg/schema/extraction.py`](../../LocalKG/src/lkg/schema/extraction.py)
+- **VAD Affect &amp; Regression Weighting:** [`LocalKG/src/lkg/extract/affect.py`](../../LocalKG/src/lkg/extract/affect.py)
+- **Dual-Persona Query Engine:** [`LocalKG/src/lkg/query/persona_engine.py`](../../LocalKG/src/lkg/query/persona_engine.py)
+- **High-DPI Canvas Shader Visualizer:** [`LocalKG/src/lkg/viz/graph_viz.py`](../../LocalKG/src/lkg/viz/graph_viz.py)
+- **Master Benchmark Harness &amp; Data:** [`LocalKG/experiments/benchmark_indexing_and_tide.py`](../../LocalKG/experiments/benchmark_indexing_and_tide.py), [`docs/benchmark_indexing_tide.json`](../../docs/benchmark_indexing_tide.json), [`docs/BENCHMARK_INDEXING_TIDE.md`](../../docs/BENCHMARK_INDEXING_TIDE.md)
+- **Pure KG Showcases (*Arnica* &amp; *Belladonna*):** [`LocalKG/experiments/build_pure_kg_showcases.py`](../../LocalKG/experiments/build_pure_kg_showcases.py), [`docs/kg_arnica_montana_showcase.html`](../../docs/kg_arnica_montana_showcase.html), [`docs/kg_belladonna_showcase.html`](../../docs/kg_belladonna_showcase.html)
+- **MPCS-LocalRAG Cognitive Bridge &amp; Unified Studio:** [Model/experimental/09_localrag_bridge/](../../Model/experimental/09_localrag_bridge/), [serve_localrag_mpcs_ui.py](../../serve_localrag_mpcs_ui.py)
 
 </div>
